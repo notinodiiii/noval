@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全功能世界觀小說創作台 v3</title>
+  <title>全功能世界觀小說創作台 v4</title>
   <style>
     :root {
       --bg-main: #121215;
@@ -32,7 +32,7 @@
 
     /* 左側導航欄：整體可滑動 */
     .sidebar {
-      width: 300px;
+      width: 305px;
       height: 100vh;
       overflow-y: auto;
       background: var(--bg-sidebar);
@@ -112,7 +112,7 @@
       padding: 6px 9px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
     .icon-btn:hover { border-color: var(--accent); color: #fff; }
     .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
@@ -317,14 +317,14 @@
       padding: 0 !important;
     }
 
-    /* 2. 角色卡庫 */
+    /* 2. 角色卡庫 + 陣營管理 */
     .char-grid-view {
       flex: 1;
       padding: 24px 32px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .panel-header {
@@ -335,9 +335,43 @@
       gap: 10px;
     }
 
+    .factions-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .factions-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .faction-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    .faction-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
       gap: 16px;
     }
 
@@ -351,7 +385,6 @@
       gap: 10px;
       transition: transform 0.15s, border-color 0.15s;
     }
-    .char-card:hover { border-color: var(--accent); }
 
     .char-card-head {
       display: flex;
@@ -359,17 +392,37 @@
       gap: 12px;
     }
 
-    .avatar-circle {
-      width: 44px;
-      height: 44px;
+    .avatar-box {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       color: #fff;
       flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.25);
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .faction-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: #e4e4e7;
+      margin-top: 3px;
     }
 
     .custom-field-row {
@@ -393,6 +446,7 @@
       display: flex;
       height: 100%;
       position: relative;
+      overflow: hidden;
     }
 
     .graph-main {
@@ -400,30 +454,69 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      overflow: hidden;
       background-image: radial-gradient(#2c2c35 1px, transparent 1px);
       background-size: 24px 24px;
     }
 
     .graph-toolbar {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      position: relative;
       z-index: 10;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      background: rgba(26, 26, 31, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 10px 12px;
+      margin: 12px 14px 0;
+      background: rgba(26, 26, 31, 0.95);
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       align-items: center;
     }
 
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-main);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .zoom-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 0.9rem;
+    }
+    .zoom-btn:hover { color: var(--accent); }
+
+    .zoom-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-width: 42px;
+      text-align: center;
+    }
+
+    .graph-scroll-stage {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+    }
+
+    .graph-canvas-inner {
+      width: 1200px;
+      height: 800px;
+      transform-origin: 0 0;
+    }
+
     #relation-svg {
-      width: 100%;
-      height: 100%;
+      width: 1200px;
+      height: 800px;
+      display: block;
       cursor: grab;
     }
 
@@ -443,13 +536,13 @@
 
     .edge-label-bg {
       fill: #18181b;
-      stroke: #6366f1;
+      stroke: #8b5cf6;
       stroke-width: 1px;
       rx: 4;
       cursor: pointer;
     }
     .edge-label {
-      fill: #e4e4e7;
+      fill: #f3f4f6;
       font-size: 11px;
       font-weight: 600;
       text-anchor: middle;
@@ -541,8 +634,8 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 18px 24px;
-      gap: 12px;
+      padding: 16px 22px;
+      gap: 10px;
       overflow: hidden;
     }
 
@@ -552,41 +645,55 @@
       align-items: center;
       flex-wrap: wrap;
       background: var(--bg-card);
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
+    }
+
+    .pin-creator-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: rgba(139, 92, 246, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
     }
 
     .map-stage {
       flex: 1;
-      background: #141418;
+      background: #0e0e12;
       border: 1px solid var(--border);
       border-radius: 10px;
       position: relative;
       overflow: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: crosshair;
+      padding: 20px;
+    }
+
+    .map-zoom-box {
+      width: 960px;
+      height: 560px;
+      transform-origin: 0 0;
     }
 
     .map-canvas-wrapper {
       position: relative;
-      width: 920px;
+      width: 960px;
       height: 560px;
-      flex-shrink: 0;
       overflow: hidden;
-      border-radius: 6px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      cursor: crosshair;
     }
 
-    /* 預設地圖底圖模組樣式 */
+    /* 四款預設底圖模組風格 */
     .preset-parchment {
       background:
         radial-gradient(circle at 25% 30%, rgba(180, 140, 85, 0.28), transparent 50%),
         radial-gradient(circle at 75% 70%, rgba(120, 85, 45, 0.25), transparent 55%),
-        linear-gradient(135deg, #d8c39e 0%, #c7ad82 55%, #b6986a 100%);
-      color: #3b2d1c;
+        linear-gradient(135deg, #dcc69e 0%, #c8ad7e 55%, #b59563 100%);
     }
 
     .preset-starfield {
@@ -603,7 +710,6 @@
         radial-gradient(ellipse at 30% 65%, rgba(45, 74, 62, 0.22), transparent 55%),
         radial-gradient(ellipse at 75% 35%, rgba(90, 105, 95, 0.18), transparent 50%),
         linear-gradient(160deg, #e7e2d8 0%, #d4cec2 100%);
-      color: #1f2924;
     }
 
     .preset-grid {
@@ -612,6 +718,14 @@
         linear-gradient(to bottom, rgba(99, 102, 241, 0.16) 1px, transparent 1px),
         linear-gradient(180deg, #161b26 0%, #10141d 100%);
       background-size: 40px 40px, 40px 40px, 100% 100%;
+    }
+
+    .world-svg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
     }
 
     .map-canvas-wrapper img.custom-map-img {
@@ -633,10 +747,23 @@
       max-width: 210px;
     }
 
-    .pin-dot {
-      font-size: 1.35rem;
-      line-height: 1.1;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
+    .pin-icon-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.65);
+      margin-bottom: 3px;
+    }
+
+    .pin-icon-glyph {
+      transform: rotate(45deg);
+      font-size: 1rem;
+      line-height: 1;
     }
 
     .pin-label {
@@ -645,15 +772,22 @@
       color: #fff;
       padding: 2px 8px;
       border-radius: 5px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      border: 1px solid var(--accent);
+      border: 1px solid rgba(255,255,255,0.25);
       white-space: nowrap;
+    }
+
+    .pin-faction-sub {
+      font-size: 0.67rem;
+      color: #ddd6fe;
+      margin-top: 2px;
+      text-shadow: 0 1px 3px #000;
     }
 
     .pin-note {
       margin-top: 3px;
-      background: rgba(24, 24, 29, 0.88);
+      background: rgba(24, 24, 29, 0.9);
       color: #e4e4e7;
       padding: 3px 7px;
       border-radius: 5px;
@@ -680,7 +814,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 22px;
-      width: 480px;
+      width: 500px;
       max-width: 94vw;
       max-height: 88vh;
       overflow-y: auto;
@@ -708,13 +842,13 @@
   <!-- 左側導航欄 -->
   <aside class="sidebar">
     <div class="brand">
-      <span>🌌 世界觀創作台</span>
+      <span>世界觀創作台</span>
       <span class="save-badge" id="save-badge">已自動儲存</span>
     </div>
 
     <div class="series-box">
       <div class="series-label">
-        <span>📚 當前小說系列</span>
+        <span>當前小說系列</span>
         <span id="series-stats">1 本書 · 2 角色</span>
       </div>
       <div class="series-row">
@@ -727,7 +861,7 @@
 
     <div class="nav-grid">
       <button class="nav-btn active" data-view="editor" onclick="switchView('editor')">✍️ 章節寫作</button>
-      <button class="nav-btn" data-view="characters" onclick="switchView('characters')">🪪 角色卡庫</button>
+      <button class="nav-btn" data-view="characters" onclick="switchView('characters')">👤 角色卡庫</button>
       <button class="nav-btn" data-view="graph" onclick="switchView('graph')">🕸️ 人物關係圖</button>
       <button class="nav-btn" data-view="timeline" onclick="switchView('timeline')">⏳ 系列時間線</button>
       <button class="nav-btn" style="grid-column: span 2;" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
@@ -748,7 +882,7 @@
     </div>
   </aside>
 
-  <!-- 右側主視圖 -->
+  <!-- 右側主工作區 -->
   <main class="workspace">
 
     <!-- 1. 寫作編輯器 -->
@@ -762,16 +896,28 @@
       </div>
     </section>
 
-    <!-- 2. 角色卡庫 -->
+    <!-- 2. 角色卡庫 + 陣營／組織代表色 -->
     <section id="view-characters" class="view-panel">
       <div class="char-grid-view">
         <div class="panel-header">
           <div>
-            <h2 style="font-size: 1.25rem;">🪪 系列角色卡（自由自訂欄位 + 自動同步關係圖）</h2>
-            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">每個角色可自由新增任何設定欄位；新增後自動加入人物關係圖</p>
+            <h2 style="font-size: 1.25rem;">👤 系列角色卡（頭像圖片 · 陣營統色 · 自訂欄位）</h2>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">同一陣營／組織會自動套用陣營代表色；新增角色卡會自動加入人物關係圖</p>
           </div>
           <button class="btn-small-accent" style="padding: 8px 14px; font-size: 0.88rem;" onclick="openCharModal()">＋ 新增角色卡</button>
         </div>
+
+        <!-- 陣營／組織管理列 -->
+        <div class="factions-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <strong style="font-size:0.85rem; color:#c4b5fd;">🏷️ 陣營／組織統色設定：</strong>
+            <input type="text" id="new-faction-name" placeholder="新增陣營／組織名稱（如：天劍宗）" style="width:210px; font-size:0.82rem;" />
+            <input type="color" id="new-faction-color" value="#6366f1" style="width:42px; height:30px; background:none; border:none; cursor:pointer;" />
+            <button class="btn-small-accent" onclick="addFaction()">＋ 新增陣營</button>
+          </div>
+          <div class="factions-list" id="factions-list"></div>
+        </div>
+
         <div class="cards-grid" id="char-cards-grid"></div>
       </div>
     </section>
@@ -788,16 +934,31 @@
               <option value="both">雙向 ↔</option>
             </select>
             <select id="rel-to" style="font-size: 0.82rem;"></select>
-            <input type="text" id="rel-label" placeholder="關係名稱（如：師徒 / 暗戀 / 宿敵）" style="width: 175px; font-size: 0.82rem;" />
+            <input type="text" id="rel-label" placeholder="關係（如：師徒 / 暗戀 / 宿敵）" style="width: 165px; font-size: 0.82rem;" />
             <button class="btn-small-accent" onclick="addRelation()">連接關係</button>
-            <span style="font-size: 0.74rem; color: var(--text-muted); margin-left: auto;">💡 拖拉節點 · 撳節點睇卡 · 多重關係自動上下排開 · 撳關係標籤可刪除</span>
+
+            <div class="zoom-controls" style="margin-left:auto;">
+              <button class="zoom-btn" title="縮小" onclick="changeGraphZoom(-0.15)">－</button>
+              <span class="zoom-label" id="graph-zoom-label">100%</span>
+              <button class="zoom-btn" title="放大" onclick="changeGraphZoom(0.15)">＋</button>
+              <button class="zoom-btn" title="重設100%" onclick="setGraphZoom(1)">↺</button>
+            </div>
           </div>
-          <svg id="relation-svg"></svg>
+
+          <div style="padding: 6px 16px; font-size: 0.74rem; color: var(--text-muted);">
+            💡 拖拉節點排位 · 撳節點睇角色卡 · 關係文字顯示喺連線上下方 · 撳關係標籤可刪除 · 支援滾輪／按鈕縮放
+          </div>
+
+          <div class="graph-scroll-stage" id="graph-scroll-stage" onwheel="onGraphWheel(event)">
+            <div class="graph-canvas-inner" id="graph-canvas-inner">
+              <svg id="relation-svg"></svg>
+            </div>
+          </div>
         </div>
 
         <div class="char-drawer" id="char-drawer">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="font-size:1.05rem;">🪪 角色卡詳情</h3>
+            <h3 style="font-size:1.05rem;">👤 角色卡詳情</h3>
             <button class="icon-btn" onclick="closeDrawer()">✕</button>
           </div>
           <div id="drawer-body" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -831,32 +992,90 @@
     <section id="view-map" class="view-panel">
       <div class="map-view">
         <div class="map-toolbar">
-          <span style="font-size: 0.85rem; font-weight: 700;">🗺️ 底圖模組：</span>
+          <span style="font-size: 0.84rem; font-weight: 700;">底圖風格：</span>
           <select id="map-preset-select" style="font-size: 0.82rem;" onchange="changeMapPreset(this.value)">
-            <option value="parchment">古卷羊皮紙（奇幻大陸）</option>
-            <option value="starfield">暗夜星域（星際／秘境）</option>
-            <option value="ink">青綠山水（仙俠／江湖）</option>
+            <option value="parchment">古卷羊皮紙（奇幻世界地圖）</option>
+            <option value="starfield">暗夜星域（星際／秘境世界）</option>
+            <option value="ink">青綠山水（仙俠／江湖世界）</option>
             <option value="grid">戰術方格（現代／都市／副本）</option>
           </select>
+
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.8rem; cursor:pointer;">
+            <input type="checkbox" id="toggle-world-outline" onchange="toggleWorldOutline(this.checked)" />
+            顯示預設世界輪廓
+          </label>
+
           <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
-          <button class="icon-btn" onclick="document.getElementById('map-upload').click()">📁 自訂圖片</button>
+          <button class="icon-btn" onclick="document.getElementById('map-upload').click()">📁 自訂底圖</button>
           <button class="icon-btn" onclick="setMapUrl()">🔗 貼網址</button>
           <button class="icon-btn" onclick="clearCustomMapImage()">↺ 用預設底圖</button>
 
-          <label style="margin-left:auto; display:flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer;">
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.8rem; cursor:pointer; margin-left:4px;">
             <input type="checkbox" id="toggle-pin-notes" onchange="togglePinNotes(this.checked)" />
-            喺地圖上顯示地標備註
+            顯示地標備註
           </label>
+
+          <div class="zoom-controls" style="margin-left:auto;">
+            <button class="zoom-btn" title="縮小" onclick="changeMapZoom(-0.15)">－</button>
+            <span class="zoom-label" id="map-zoom-label">100%</span>
+            <button class="zoom-btn" title="放大" onclick="changeMapZoom(0.15)">＋</button>
+            <button class="zoom-btn" title="重設100%" onclick="setMapZoom(1)">↺</button>
+          </div>
         </div>
 
-        <div style="font-size: 0.78rem; color: var(--text-muted);">
-          💡 喺地圖任何位置撳一下插旗；撳現有地標可修改備註或輸入「刪除」移除。
+        <!-- 新插旗預設設定列 -->
+        <div class="pin-creator-bar">
+          <strong>🚩 新插旗設定：</strong>
+          <span>旗幟圖案：</span>
+          <select id="new-pin-icon" style="font-size:0.82rem;">
+            <option value="🚩">🚩 紅旗</option>
+            <option value="🏴">🏴 黑旗</option>
+            <option value="⚔️">⚔️ 戰場／軍事</option>
+            <option value="🏰">🏰 城邦／據點</option>
+            <option value="🔮">🔮 秘境／遺蹟</option>
+            <option value="📍">📍 座標點</option>
+            <option value="⭐">⭐ 關鍵地標</option>
+            <option value="🔥">🔥 危險／衝突區</option>
+          </select>
+
+          <span>陣營／組織：</span>
+          <select id="new-pin-faction" style="font-size:0.82rem;" onchange="onPinFactionSelectChange()"></select>
+
+          <span>旗幟顏色：</span>
+          <input type="color" id="new-pin-color" value="#ef4444" style="width:38px; height:28px; background:none; border:none; cursor:pointer;" />
+
+          <span style="color:var(--text-muted);">（之後直接喺地圖撳任何位置插旗）</span>
         </div>
 
-        <div class="map-stage">
-          <div class="map-canvas-wrapper preset-parchment" id="map-wrapper" onclick="onMapClick(event)">
-            <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
-            <div id="map-pins-layer"></div>
+        <div class="map-stage" id="map-stage" onwheel="onMapWheel(event)">
+          <div class="map-zoom-box" id="map-zoom-box">
+            <div class="map-canvas-wrapper preset-parchment" id="map-wrapper" onclick="onMapClick(event)">
+              <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
+              <!-- 內建 SVG 世界輪廓底圖（配合四款風格自動變色） -->
+              <svg id="world-svg-outline" class="world-svg-overlay" viewBox="0 0 960 560" preserveAspectRatio="none">
+                <g fill="none" stroke-width="1" stroke-dasharray="4 4" opacity="0.28" class="map-grid-lines">
+                  <line x1="0" y1="140" x2="960" y2="140" />
+                  <line x1="0" y1="280" x2="960" y2="280" />
+                  <line x1="0" y1="420" x2="960" y2="420" />
+                  <line x1="240" y1="0" x2="240" y2="560" />
+                  <line x1="480" y1="0" x2="480" y2="560" />
+                  <line x1="720" y1="0" x2="720" y2="560" />
+                </g>
+                <g stroke-width="2" stroke-linejoin="round" class="map-continents">
+                  <!-- 北方群島／大陸 -->
+                  <path d="M90,115 Q165,65 265,88 Q335,105 315,165 Q255,210 175,195 Q105,175 90,115 Z" />
+                  <!-- 中央主大陸 -->
+                  <path d="M365,120 Q475,75 595,110 Q665,150 635,235 Q585,295 495,285 Q415,270 375,205 Z" />
+                  <!-- 東方列島 -->
+                  <path d="M715,145 Q785,125 835,168 Q855,220 805,258 Q745,250 722,195 Z" />
+                  <!-- 南方大陸 -->
+                  <path d="M210,335 Q330,305 435,355 Q465,425 405,485 Q295,510 220,455 Q185,395 210,335 Z" />
+                  <!-- 東南群島 -->
+                  <path d="M565,360 Q665,340 745,385 Q770,445 710,485 Q620,490 570,435 Z" />
+                </g>
+              </svg>
+              <div id="map-pins-layer"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -864,7 +1083,7 @@
 
   </main>
 
-  <!-- 新增/編輯角色卡 Modal（支援動態自訂欄位） -->
+  <!-- 新增/編輯角色卡 Modal -->
   <div class="modal-backdrop" id="char-modal">
     <div class="modal-box">
       <h3 id="char-modal-title">新增角色卡</h3>
@@ -873,18 +1092,35 @@
       <label style="font-size:0.8rem; color:var(--text-muted);">角色姓名 *</label>
       <input type="text" id="char-name" placeholder="例如：沈清辭" />
 
-      <div style="display:flex; gap:10px;">
-        <div style="flex:1;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:140px;">
           <label style="font-size:0.8rem; color:var(--text-muted);">身份 / 定位</label>
-          <input type="text" id="char-role" placeholder="例如：核心主角 / 宗門長老" style="width:100%; margin-top:4px;" />
+          <input type="text" id="char-role" placeholder="例如：核心主角" style="width:100%; margin-top:4px;" />
+        </div>
+        <div style="flex:1; min-width:150px;">
+          <label style="font-size:0.8rem; color:var(--text-muted);">所屬陣營／組織（自動統色）</label>
+          <select id="char-faction" style="width:100%; margin-top:4px;" onchange="onCharFactionChange()"></select>
         </div>
         <div>
           <label style="font-size:0.8rem; color:var(--text-muted);">代表色</label>
-          <input type="color" id="char-color" value="#8b5cf6" style="display:block; width:54px; height:32px; margin-top:4px; background:none; border:none; cursor:pointer;" />
+          <input type="color" id="char-color" value="#8b5cf6" style="display:block; width:50px; height:32px; margin-top:4px; background:none; border:none; cursor:pointer;" />
         </div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+      <!-- 角色頭像圖片 -->
+      <div style="background:var(--bg-card); padding:10px; border-radius:8px; border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label style="font-size:0.8rem; color:#c4b5fd; font-weight:700;">🖼️ 角色頭像圖片（可選）</label>
+          <button type="button" class="icon-btn" onclick="clearCharAvatar()">清除頭像</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
+          <button type="button" class="icon-btn" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
+          <input type="text" id="char-avatar-url" placeholder="或貼上圖片網址 / DataURL..." style="flex:1; font-size:0.8rem;" oninput="syncAvatarPreviewFromInput()" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
         <label style="font-size:0.82rem; font-weight:700; color:#c4b5fd;">自訂設定欄位（可自由增減）</label>
         <button type="button" class="btn-small-accent" onclick="addDynamicFieldRow('', '')">＋ 加欄位</button>
       </div>
@@ -907,6 +1143,11 @@
         {
           id: 's_default',
           name: '預設奇幻系列',
+          factions: [
+            { id: 'f_none', name: '無所屬／自由人', color: '#8b5cf6' },
+            { id: 'f_dawn', name: '晨曦教團', color: '#f59e0b' },
+            { id: 'f_shadow', name: '夜幕議會', color: '#ec4899' }
+          ],
           books: [
             {
               id: 'b_default',
@@ -921,7 +1162,9 @@
               id: 'ch1',
               name: '角色 A',
               role: '核心主角',
-              color: '#8b5cf6',
+              factionId: 'f_dawn',
+              color: '#f59e0b',
+              avatar: '',
               fields: [
                 { label: '性格', value: '冷靜克制，行動前先算後果' },
                 { label: '秘密', value: '持有半塊殘缺密鑰' }
@@ -933,12 +1176,14 @@
               id: 'ch2',
               name: '角色 B',
               role: '關鍵對手／盟友',
+              factionId: 'f_shadow',
               color: '#ec4899',
+              avatar: '',
               fields: [
                 { label: '性格', value: '鋒芒畢露，重承諾' },
                 { label: '核心動機', value: '查明舊案真相' }
               ],
-              x: 540,
+              x: 560,
               y: 250
             }
           ],
@@ -950,17 +1195,21 @@
           ],
           map: {
             preset: 'parchment',
+            showOutline: true,
             imageUrl: '',
             showNotes: true,
             pins: [
-              { id: 'p1', x: 35, y: 45, name: '王都', desc: '政治與權力中心' }
+              { id: 'p1', x: 24, y: 28, icon: '🏰', factionId: 'f_dawn', color: '#f59e0b', name: '晨曦聖城', desc: '教團總部與信仰中心' },
+              { id: 'p2', x: 56, y: 36, icon: '🏴', factionId: 'f_shadow', color: '#ec4899', name: '夜幕港', desc: '暗影交易與情報交匯處' }
             ]
           }
         }
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem('world_novel_studio_v3')) || defaultData;
+    let state = JSON.parse(localStorage.getItem('world_novel_studio_v4')) || defaultData;
+    let graphZoom = 1;
+    let mapZoom = 1;
 
     function getCurrentSeries() {
       return state.series.find(s => s.id === state.activeSeriesId) || state.series[0];
@@ -974,9 +1223,17 @@
       if (!b) return null;
       return b.chapters.find(c => c.id === state.activeChapterId) || b.chapters[0];
     }
+    function getFactionById(factionId) {
+      const s = getCurrentSeries();
+      return (s.factions || []).find(f => f.id === factionId) || null;
+    }
+    function getCharacterEffectiveColor(c) {
+      const f = getFactionById(c.factionId);
+      return f ? f.color : (c.color || '#8b5cf6');
+    }
 
     function saveState() {
-      localStorage.setItem('world_novel_studio_v3', JSON.stringify(state));
+      localStorage.setItem('world_novel_studio_v4', JSON.stringify(state));
       const badge = document.getElementById('save-badge');
       badge.textContent = '已自動儲存';
       badge.style.color = '#10b981';
@@ -991,7 +1248,7 @@
         panel.classList.toggle('active', panel.id === 'view-' + viewName);
       });
 
-      if (viewName === 'characters') renderCharactersGrid();
+      if (viewName === 'characters') renderCharactersSection();
       if (viewName === 'graph') renderRelationGraph();
       if (viewName === 'timeline') renderTimeline();
       if (viewName === 'map') renderMap();
@@ -1029,6 +1286,7 @@
       const newS = {
         id: 's_' + Date.now(),
         name: name.trim(),
+        factions: [{ id: 'f_none', name: '無所屬／自由人', color: '#8b5cf6' }],
         books: [{
           id: 'b_' + Date.now(),
           title: '第一本',
@@ -1037,7 +1295,7 @@
         characters: [],
         relations: [],
         timeline: [],
-        map: { preset: 'parchment', imageUrl: '', showNotes: true, pins: [] }
+        map: { preset: 'parchment', showOutline: true, imageUrl: '', showNotes: true, pins: [] }
       };
       state.series.push(newS);
       switchSeries(newS.id);
@@ -1074,7 +1332,7 @@
         const header = document.createElement('div');
         header.className = 'book-header';
         header.innerHTML = `
-          <span style="cursor:pointer;" onclick="renameBook('${book.id}')" title="撳一下改書名">📘 ${book.title}</span>
+          <span style="cursor:pointer;" onclick="renameBook('${book.id}')" title="撳一下改書名">📘 ${escapeHtml(book.title)}</span>
           <div>
             <button class="del-mini" title="新增章節" onclick="createChapter('${book.id}')">＋章</button>
             <button class="del-mini" title="刪除書本" onclick="deleteBook('${book.id}')">✕</button>
@@ -1095,7 +1353,7 @@
             loadChapterEditor();
           };
           item.innerHTML = `
-            <span class="item-title">${ch.title || '未命名章節'}</span>
+            <span class="item-title">${escapeHtml(ch.title || '未命名章節')}</span>
             <button class="del-mini" onclick="event.stopPropagation(); deleteChapter('${book.id}', '${ch.id}')">✕</button>
           `;
           chList.appendChild(item);
@@ -1207,17 +1465,92 @@
       document.getElementById('word-count').textContent = `字數：${txt.length}`;
     }
 
-    // --- 角色卡庫（自由新增欄位） ---
-    function renderCharactersGrid() {
+    // --- 陣營／組織管理 & 角色卡 ---
+    function renderFactionsBar() {
+      const s = getCurrentSeries();
+      if (!s.factions) s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#8b5cf6' }];
+
+      const list = document.getElementById('factions-list');
+      list.innerHTML = '';
+      s.factions.forEach(f => {
+        const pill = document.createElement('div');
+        pill.className = 'faction-pill';
+        pill.innerHTML = `
+          <span class="faction-swatch" style="background:${f.color}"></span>
+          <span>${escapeHtml(f.name)}</span>
+          <input type="color" value="${f.color}" title="修改陣營代表色（自動同步所有成員）" style="width:22px; height:22px; border:none; background:none; cursor:pointer;" onchange="updateFactionColor('${f.id}', this.value)" />
+          ${f.id !== 'f_none' ? `<button class="del-mini" title="刪除陣營" onclick="deleteFaction('${f.id}')">✕</button>` : ''}
+        `;
+        list.appendChild(pill);
+      });
+    }
+
+    function addFaction() {
+      const name = document.getElementById('new-faction-name').value.trim();
+      const color = document.getElementById('new-faction-color').value;
+      if (!name) return alert('請輸入陣營或組織名稱！');
+      const s = getCurrentSeries();
+      s.factions.push({ id: 'f_' + Date.now(), name, color });
+      document.getElementById('new-faction-name').value = '';
+      saveState();
+      renderCharactersSection();
+      renderMapPinFactionOptions();
+    }
+
+    function updateFactionColor(factionId, newColor) {
+      const s = getCurrentSeries();
+      const f = s.factions.find(item => item.id === factionId);
+      if (!f) return;
+      f.color = newColor;
+      // 同步更新同陣營角色與地圖地標顏色
+      s.characters.forEach(c => {
+        if (c.factionId === factionId) c.color = newColor;
+      });
+      (s.map?.pins || []).forEach(p => {
+        if (p.factionId === factionId) p.color = newColor;
+      });
+      saveState();
+      renderCharactersSection();
+      renderRelationGraph();
+      renderMap();
+    }
+
+    function deleteFaction(factionId) {
+      if (factionId === 'f_none') return;
+      const s = getCurrentSeries();
+      if (!confirm('刪除此陣營後，所屬角色與地標會改為「無所屬」，確定？')) return;
+      s.factions = s.factions.filter(f => f.id !== factionId);
+      s.characters.forEach(c => {
+        if (c.factionId === factionId) c.factionId = 'f_none';
+      });
+      (s.map?.pins || []).forEach(p => {
+        if (p.factionId === factionId) p.factionId = 'f_none';
+      });
+      saveState();
+      renderCharactersSection();
+      renderRelationGraph();
+      renderMapPinFactionOptions();
+      renderMap();
+    }
+
+    function renderCharactersSection() {
+      renderFactionsBar();
       const grid = document.getElementById('char-cards-grid');
       grid.innerHTML = '';
       const s = getCurrentSeries();
 
       s.characters.forEach(c => {
+        const effColor = getCharacterEffectiveColor(c);
+        const faction = getFactionById(c.factionId);
+
+        const avatarInner = c.avatar
+          ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
+          : `<span>${escapeHtml(c.name.slice(0, 1))}</span>`;
+
         const fieldsHtml = (c.fields || [])
           .filter(f => f.label || f.value)
           .map(f => `
-            <div class="custom-field-row">
+            <div class="custom-field-row" style="border-left-color:${effColor};">
               <span class="custom-field-label">${escapeHtml(f.label || '欄位')}：</span>
               <span>${escapeHtml(f.value || '')}</span>
             </div>
@@ -1225,12 +1558,14 @@
 
         const card = document.createElement('div');
         card.className = 'char-card';
+        card.style.borderColor = `${effColor}55`;
         card.innerHTML = `
           <div class="char-card-head">
-            <div class="avatar-circle" style="background:${c.color}">${c.name.slice(0, 1)}</div>
-            <div style="flex:1;">
+            <div class="avatar-box" style="background:${effColor}">${avatarInner}</div>
+            <div style="flex:1; min-width:0;">
               <div style="font-weight:700; font-size:1.05rem;">${escapeHtml(c.name)}</div>
-              <div style="font-size:0.78rem; color:var(--accent);">${escapeHtml(c.role || '未設定定位')}</div>
+              <div style="font-size:0.78rem; color:#d4d4d8;">${escapeHtml(c.role || '未設定定位')}</div>
+              ${faction ? `<div class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</div>` : ''}
             </div>
             <button class="icon-btn" onclick="openCharModal('${c.id}')">✎</button>
             <button class="icon-btn danger" onclick="deleteCharacter('${c.id}')">✕</button>
@@ -1242,12 +1577,50 @@
       renderSeriesSelector();
     }
 
+    function populateCharFactionSelect(selectedId) {
+      const s = getCurrentSeries();
+      const sel = document.getElementById('char-faction');
+      sel.innerHTML = '';
+      (s.factions || []).forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = f.name;
+        if (f.id === selectedId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function onCharFactionChange() {
+      const fid = document.getElementById('char-faction').value;
+      const f = getFactionById(fid);
+      if (f) {
+        document.getElementById('char-color').value = f.color;
+      }
+    }
+
+    function uploadCharAvatar(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        document.getElementById('char-avatar-url').value = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCharAvatar() {
+      document.getElementById('char-avatar-url').value = '';
+      document.getElementById('char-avatar-file').value = '';
+    }
+
+    function syncAvatarPreviewFromInput() {}
+
     function addDynamicFieldRow(label = '', value = '') {
       const container = document.getElementById('dynamic-fields-container');
       const row = document.createElement('div');
       row.className = 'dynamic-field-editor';
       row.innerHTML = `
-        <input type="text" class="dyn-label" placeholder="欄位名（如：能力/弱點）" value="${escapeAttr(label)}" style="width: 130px; font-size: 0.84rem;" />
+        <input type="text" class="dyn-label" placeholder="欄位名（如：能力/弱點）" value="${escapeAttr(label)}" style="width: 135px; font-size: 0.84rem;" />
         <input type="text" class="dyn-value" placeholder="內容..." value="${escapeAttr(value)}" style="flex: 1; font-size: 0.84rem;" />
         <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
       `;
@@ -1266,14 +1639,19 @@
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
         document.getElementById('char-role').value = c.role || '';
-        document.getElementById('char-color').value = c.color || '#8b5cf6';
+        populateCharFactionSelect(c.factionId || 'f_none');
+        document.getElementById('char-color').value = getCharacterEffectiveColor(c);
+        document.getElementById('char-avatar-url').value = c.avatar || '';
         (c.fields || []).forEach(f => addDynamicFieldRow(f.label, f.value));
       } else {
         document.getElementById('char-modal-title').textContent = '新增角色卡（自動加入關係圖）';
         document.getElementById('edit-char-id').value = '';
         document.getElementById('char-name').value = '';
         document.getElementById('char-role').value = '';
-        document.getElementById('char-color').value = '#8b5cf6';
+        populateCharFactionSelect('f_none');
+        const defF = getFactionById('f_none');
+        document.getElementById('char-color').value = defF ? defF.color : '#8b5cf6';
+        document.getElementById('char-avatar-url').value = '';
         addDynamicFieldRow('性格', '');
         addDynamicFieldRow('背景', '');
       }
@@ -1295,12 +1673,19 @@
         if (label || value) fields.push({ label, value });
       });
 
+      const factionId = document.getElementById('char-faction').value || 'f_none';
+      const faction = getFactionById(factionId);
+      const color = faction ? faction.color : document.getElementById('char-color').value;
+      const avatar = document.getElementById('char-avatar-url').value.trim();
+
       const s = getCurrentSeries();
       const editId = document.getElementById('edit-char-id').value;
       const payload = {
         name,
         role: document.getElementById('char-role').value.trim(),
-        color: document.getElementById('char-color').value,
+        factionId,
+        color,
+        avatar,
         fields
       };
 
@@ -1309,8 +1694,8 @@
         Object.assign(c, payload);
       } else {
         const angle = s.characters.length * 1.15;
-        const x = Math.round(390 + Math.cos(angle) * 145);
-        const y = Math.round(290 + Math.sin(angle) * 125);
+        const x = Math.round(440 + Math.cos(angle) * 160);
+        const y = Math.round(320 + Math.sin(angle) * 140);
         s.characters.push({
           id: 'ch_' + Date.now(),
           ...payload,
@@ -1321,7 +1706,7 @@
 
       saveState();
       closeCharModal();
-      renderCharactersGrid();
+      renderCharactersSection();
       renderRelationGraph();
     }
 
@@ -1332,14 +1717,37 @@
       s.relations = s.relations.filter(r => r.from !== charId && r.to !== charId);
       closeDrawer();
       saveState();
-      renderCharactersGrid();
+      renderCharactersSection();
       renderRelationGraph();
     }
 
-    // --- 人物關係圖（單向/雙向箭頭 + 多重關係上下排開） ---
+    // --- 人物關係圖（標籤放線上下方 + 多重關係上下錯開 + 縮放） ---
     let draggingNode = null;
 
+    function applyGraphZoom() {
+      const inner = document.getElementById('graph-canvas-inner');
+      inner.style.transform = `scale(${graphZoom})`;
+      document.getElementById('graph-zoom-label').textContent = `${Math.round(graphZoom * 100)}%`;
+    }
+
+    function setGraphZoom(val) {
+      graphZoom = Math.min(2, Math.max(0.4, Number(val.toFixed(2))));
+      applyGraphZoom();
+    }
+
+    function changeGraphZoom(delta) {
+      setGraphZoom(graphZoom + delta);
+    }
+
+    function onGraphWheel(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        e.preventDefault();
+        setGraphZoom(graphZoom + (e.deltaY < 0 ? 0.1 : -0.1));
+      }
+    }
+
     function renderRelationGraph() {
+      applyGraphZoom();
       const s = getCurrentSeries();
       const svg = document.getElementById('relation-svg');
       svg.innerHTML = `
@@ -1366,7 +1774,7 @@
       if (prevFrom) fromSel.value = prevFrom;
       if (prevTo) toSel.value = prevTo;
 
-      // 將同一對角色之間（不分方向）嘅關係分組，方便上下錯開
+      // 將同一對角色之間嘅關係分組
       const pairGroups = {};
       s.relations.forEach(rel => {
         const key = [rel.from, rel.to].sort().join('__');
@@ -1381,15 +1789,20 @@
           const c2 = s.characters.find(c => c.id === rel.to);
           if (!c1 || !c2) return;
 
-          // 上下垂直偏移量（索引居中為 0，其餘上下展開）
+          const dx = c2.x - c1.x;
+          const dy = c2.y - c1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          // 單位法向量（垂直於連線方向）
+          const nx = -dy / len;
+          const ny = dx / len;
+
+          // 多條關係上下錯開（偶數/奇數上下分布）
           const offsetIndex = idx - (count - 1) / 2;
-          const verticalStep = 28;
-          const dyOffset = offsetIndex * verticalStep;
+          const curveBend = offsetIndex * 36;
 
-          const midX = (c1.x + c2.x) / 2;
-          const midY = (c1.y + c2.y) / 2 + dyOffset;
+          const midX = (c1.x + c2.x) / 2 + nx * curveBend;
+          const midY = (c1.y + c2.y) / 2 + ny * curveBend;
 
-          // 用二次貝茲曲線（quadratic curve）令多條線上下分開唔重疊
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           const d = `M ${c1.x} ${c1.y} Q ${midX} ${midY} ${c2.x} ${c2.y}`;
           path.setAttribute('d', d);
@@ -1402,20 +1815,26 @@
           }
           svg.appendChild(path);
 
+          // 關係文字放在線嘅上方或下方（唔喺箭嘴正中間）
+          const aboveOrBelow = (ny <= 0 ? -1 : 1);
+          const textDist = 20 + Math.abs(offsetIndex) * 8;
+          const labelX = midX + nx * textDist * (offsetIndex === 0 ? aboveOrBelow : Math.sign(offsetIndex || 1));
+          const labelY = midY - 18 + (idx % 2 === 1 ? 36 : 0);
+
           const dirSymbol = rel.dir === 'both' ? '↔' : '→';
           const textContent = `${dirSymbol} ${rel.label}`;
           const labelWidth = Math.max(54, textContent.length * 11 + 16);
 
           const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          rect.setAttribute('x', midX - labelWidth / 2);
-          rect.setAttribute('y', midY - 11);
+          rect.setAttribute('x', labelX - labelWidth / 2);
+          rect.setAttribute('y', labelY - 11);
           rect.setAttribute('width', labelWidth);
           rect.setAttribute('height', 22);
           rect.setAttribute('class', 'edge-label-bg');
 
           const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          text.setAttribute('x', midX);
-          text.setAttribute('y', midY);
+          text.setAttribute('x', labelX);
+          text.setAttribute('y', labelY);
           text.setAttribute('class', 'edge-label');
           text.textContent = textContent;
 
@@ -1434,30 +1853,51 @@
         });
       });
 
-      // 畫角色節點
-      s.characters.forEach(c => {
+      // 畫角色節點（支援頭像與陣營統色）
+      s.characters.forEach((c, i) => {
+        const effColor = getCharacterEffectiveColor(c);
+        const clipId = `avatar-clip-${c.id}`;
+
+        const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+        clipPath.setAttribute('id', clipId);
+        const clipCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        clipCircle.setAttribute('r', '26');
+        clipPath.appendChild(clipCircle);
+        svg.appendChild(clipPath);
+
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('class', 'node-group');
         g.setAttribute('transform', `translate(${c.x}, ${c.y})`);
 
         const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circle.setAttribute('r', '28');
-        circle.setAttribute('fill', c.color || '#8b5cf6');
+        circle.setAttribute('fill', effColor);
         circle.setAttribute('class', 'node-circle');
+        g.appendChild(circle);
+
+        if (c.avatar) {
+          const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+          imgEl.setAttribute('href', c.avatar);
+          imgEl.setAttribute('x', '-26');
+          imgEl.setAttribute('y', '-26');
+          imgEl.setAttribute('width', '52');
+          imgEl.setAttribute('height', '52');
+          imgEl.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+          imgEl.setAttribute('clip-path', `url(#${clipId})`);
+          g.appendChild(imgEl);
+        } else {
+          const initial = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          initial.setAttribute('y', '5');
+          initial.setAttribute('class', 'node-label');
+          initial.setAttribute('font-size', '15px');
+          initial.textContent = c.name.slice(0, 1);
+          g.appendChild(initial);
+        }
 
         const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        label.setAttribute('y', '44');
+        label.setAttribute('y', '45');
         label.setAttribute('class', 'node-label');
         label.textContent = c.name;
-
-        const initial = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        initial.setAttribute('y', '5');
-        initial.setAttribute('class', 'node-label');
-        initial.setAttribute('font-size', '15px');
-        initial.textContent = c.name.slice(0, 1);
-
-        g.appendChild(circle);
-        g.appendChild(initial);
         g.appendChild(label);
 
         let moved = false;
@@ -1477,8 +1917,8 @@
       svg.onmousemove = (e) => {
         if (!draggingNode) return;
         const rect = svg.getBoundingClientRect();
-        draggingNode.x = Math.round(e.clientX - rect.left);
-        draggingNode.y = Math.round(e.clientY - rect.top);
+        draggingNode.x = Math.round((e.clientX - rect.left) / graphZoom);
+        draggingNode.y = Math.round((e.clientY - rect.top) / graphZoom);
         renderRelationGraph();
       };
 
@@ -1516,6 +1956,13 @@
       const c = s.characters.find(item => item.id === charId);
       if (!c) return;
 
+      const effColor = getCharacterEffectiveColor(c);
+      const faction = getFactionById(c.factionId);
+
+      const avatarInner = c.avatar
+        ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
+        : `<span>${escapeHtml(c.name.slice(0, 1))}</span>`;
+
       const fieldsBlock = (c.fields || []).map(f => `
         <div style="background:var(--bg-card); padding:9px 11px; border-radius:8px; font-size:0.84rem; line-height:1.55;">
           <strong style="color:#c4b5fd;">${escapeHtml(f.label || '欄位')}：</strong><br>${escapeHtml(f.value || '無')}
@@ -1534,10 +1981,11 @@
       const drawer = document.getElementById('char-drawer');
       document.getElementById('drawer-body').innerHTML = `
         <div style="display:flex; align-items:center; gap:12px;">
-          <div class="avatar-circle" style="background:${c.color}">${c.name.slice(0,1)}</div>
+          <div class="avatar-box" style="background:${effColor}">${avatarInner}</div>
           <div>
             <div style="font-size:1.15rem; font-weight:700;">${escapeHtml(c.name)}</div>
-            <div style="font-size:0.82rem; color:var(--accent);">${escapeHtml(c.role || '未設定定位')}</div>
+            <div style="font-size:0.82rem; color:#d4d4d8;">${escapeHtml(c.role || '未設定定位')}</div>
+            ${faction ? `<div class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</div>` : ''}
           </div>
         </div>
         ${fieldsBlock}
@@ -1606,33 +2054,117 @@
       renderTimeline();
     }
 
-    // --- 世界地圖標記（預設底圖模組 + 備註顯示開關） ---
-    function renderMap() {
+    // --- 世界地圖標記（預設世界輪廓 + 四款底圖風格 + 縮放 + 旗幟圖案/陣營/顏色） ---
+    function applyMapZoom() {
+      const box = document.getElementById('map-zoom-box');
+      box.style.transform = `scale(${mapZoom})`;
+      document.getElementById('map-zoom-label').textContent = `${Math.round(mapZoom * 100)}%`;
+    }
+
+    function setMapZoom(val) {
+      mapZoom = Math.min(2, Math.max(0.5, Number(val.toFixed(2))));
+      applyMapZoom();
+    }
+
+    function changeMapZoom(delta) {
+      setMapZoom(mapZoom + delta);
+    }
+
+    function onMapWheel(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        e.preventDefault();
+        setMapZoom(mapZoom + (e.deltaY < 0 ? 0.1 : -0.1));
+      }
+    }
+
+    function renderMapPinFactionOptions() {
       const s = getCurrentSeries();
-      if (!s.map) s.map = { preset: 'parchment', imageUrl: '', showNotes: true, pins: [] };
+      const sel = document.getElementById('new-pin-faction');
+      const prev = sel.value;
+      sel.innerHTML = '';
+      (s.factions || []).forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = f.name;
+        sel.appendChild(opt);
+      });
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function onPinFactionSelectChange() {
+      const fid = document.getElementById('new-pin-faction').value;
+      const f = getFactionById(fid);
+      if (f) {
+        document.getElementById('new-pin-color').value = f.color;
+      }
+    }
+
+    function styleWorldSvgForPreset(preset) {
+      const svg = document.getElementById('world-svg-outline');
+      const continents = svg.querySelector('.map-continents');
+      const gridLines = svg.querySelector('.map-grid-lines');
+
+      if (preset === 'parchment') {
+        continents.setAttribute('fill', 'rgba(110, 75, 35, 0.16)');
+        continents.setAttribute('stroke', 'rgba(82, 52, 20, 0.52)');
+        gridLines.setAttribute('stroke', 'rgba(90, 60, 25, 0.25)');
+      } else if (preset === 'starfield') {
+        continents.setAttribute('fill', 'rgba(99, 102, 241, 0.14)');
+        continents.setAttribute('stroke', 'rgba(167, 139, 250, 0.48)');
+        gridLines.setAttribute('stroke', 'rgba(129, 140, 248, 0.2)');
+      } else if (preset === 'ink') {
+        continents.setAttribute('fill', 'rgba(45, 85, 70, 0.15)');
+        continents.setAttribute('stroke', 'rgba(35, 65, 55, 0.45)');
+        gridLines.setAttribute('stroke', 'rgba(45, 75, 65, 0.2)');
+      } else {
+        continents.setAttribute('fill', 'rgba(56, 189, 248, 0.12)');
+        continents.setAttribute('stroke', 'rgba(56, 189, 248, 0.5)');
+        gridLines.setAttribute('stroke', 'rgba(99, 102, 241, 0.28)');
+      }
+    }
+
+    function renderMap() {
+      applyMapZoom();
+      renderMapPinFactionOptions();
+
+      const s = getCurrentSeries();
+      if (!s.map) s.map = { preset: 'parchment', showOutline: true, imageUrl: '', showNotes: true, pins: [] };
 
       const wrapper = document.getElementById('map-wrapper');
       const img = document.getElementById('map-img');
+      const svgOutline = document.getElementById('world-svg-outline');
       const presetSel = document.getElementById('map-preset-select');
       const noteToggle = document.getElementById('toggle-pin-notes');
+      const outlineToggle = document.getElementById('toggle-world-outline');
 
-      presetSel.value = s.map.preset || 'parchment';
+      const preset = s.map.preset || 'parchment';
+      presetSel.value = preset;
       noteToggle.checked = s.map.showNotes !== false;
+      outlineToggle.checked = s.map.showOutline !== false;
 
-      wrapper.className = `map-canvas-wrapper preset-${s.map.preset || 'parchment'}`;
+      wrapper.className = `map-canvas-wrapper preset-${preset}`;
+      styleWorldSvgForPreset(preset);
 
       if (s.map.imageUrl) {
         img.src = s.map.imageUrl;
         img.style.display = 'block';
+        svgOutline.style.display = 'none';
       } else {
         img.src = '';
         img.style.display = 'none';
+        svgOutline.style.display = (s.map.showOutline !== false) ? 'block' : 'none';
       }
 
       const pinsLayer = document.getElementById('map-pins-layer');
       pinsLayer.innerHTML = '';
 
       s.map.pins.forEach(pin => {
+        const faction = getFactionById(pin.factionId);
+        const pinColor = faction ? faction.color : (pin.color || '#ef4444');
+        const pinIcon = pin.icon || '🚩';
+
         const el = document.createElement('div');
         el.className = 'map-pin';
         el.style.left = pin.x + '%';
@@ -1640,14 +2172,21 @@
 
         const showNoteHere = (s.map.showNotes !== false) && pin.desc;
         el.innerHTML = `
-          <div class="pin-dot">📍</div>
-          <div class="pin-label">${escapeHtml(pin.name)}</div>
+          <div class="pin-icon-badge" style="background:${pinColor};">
+            <span class="pin-icon-glyph">${escapeHtml(pinIcon)}</span>
+          </div>
+          <div><span class="pin-label" style="border-color:${pinColor};">${escapeHtml(pin.name)}</span></div>
+          ${faction && faction.id !== 'f_none' ? `<div class="pin-faction-sub">${escapeHtml(faction.name)}</div>` : ''}
           ${showNoteHere ? `<div class="pin-note">${escapeHtml(pin.desc)}</div>` : ''}
         `;
 
         el.onclick = (e) => {
           e.stopPropagation();
-          const action = prompt(`【${pin.name}】\n目前備註：${pin.desc || '（無）'}\n\n輸入新備註修改，或輸入「刪除」移除此地標：`, pin.desc || '');
+          const factionName = faction ? faction.name : '無所屬';
+          const action = prompt(
+            `【${pinIcon} ${pin.name}】陣營：${factionName}\n目前備註：${pin.desc || '（無）'}\n\n輸入新備註修改，或輸入「刪除」移除此地標：`,
+            pin.desc || ''
+          );
           if (action === null) return;
           if (action.trim() === '刪除') {
             s.map.pins = s.map.pins.filter(p => p.id !== pin.id);
@@ -1666,6 +2205,13 @@
       const s = getCurrentSeries();
       s.map.preset = presetName;
       s.map.imageUrl = '';
+      saveState();
+      renderMap();
+    }
+
+    function toggleWorldOutline(checked) {
+      const s = getCurrentSeries();
+      s.map.showOutline = checked;
       saveState();
       renderMap();
     }
@@ -1694,10 +2240,18 @@
       if (!name || !name.trim()) return;
       const desc = prompt('輸入地點備註（可留空）：') || '';
 
+      const icon = document.getElementById('new-pin-icon').value || '🚩';
+      const factionId = document.getElementById('new-pin-faction').value || 'f_none';
+      const faction = getFactionById(factionId);
+      const color = faction ? faction.color : document.getElementById('new-pin-color').value;
+
       const s = getCurrentSeries();
       s.map.pins.push({
         id: 'pin_' + Date.now(),
         x, y,
+        icon,
+        factionId,
+        color,
         name: name.trim(),
         desc: desc.trim()
       });
@@ -1789,7 +2343,7 @@
       renderSeriesSelector();
       renderBooksTree();
       loadChapterEditor();
-      renderCharactersGrid();
+      renderCharactersSection();
       renderRelationGraph();
       renderTimeline();
       renderMap();
