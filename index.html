@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界觀小說創作台 v8</title>
+  <title>世界觀小說創作台 v9</title>
   <style>
     :root {
       /* 預設：淺米色日間主題 */
@@ -56,7 +56,7 @@
     *::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
       background-color: var(--bg-main);
       color: var(--text-main);
       height: 100vh;
@@ -205,9 +205,10 @@
       color: var(--text-main);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       font-family: inherit;
       outline: none;
+      font-size: 0.88rem;
     }
     select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
 
@@ -517,7 +518,7 @@
     }
     .custom-field-label { font-weight: 700; color: var(--accent); margin-right: 6px; }
 
-    /* 3. 人物關係圖（四面八方無限制畫布 + 縮放 + 拖曳） */
+    /* 3. 人物關係圖（四面八方無限制畫布 + 縮放 + 1:1 拖曳） */
     .graph-workspace { flex: 1; display: flex; height: 100%; position: relative; overflow: hidden; }
     .graph-main { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
 
@@ -601,7 +602,7 @@
     }
     .char-drawer.open { display: flex; }
 
-    /* 4. 系列時間線（書目多選篩選 + 自動按日期排序 + 編輯 + 拖曳調序） */
+    /* 4. 系列時間線（書目多選篩選 + 自動按日期排序 + 行內編輯，無拖曳） */
     .timeline-view { flex: 1; padding: 24px 36px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
 
     .timeline-filter-box {
@@ -655,10 +656,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 14px 16px;
-      transition: transform 0.12s, border-color 0.12s;
     }
-    .timeline-node.dragging-tl { opacity: 0.55; border-style: dashed; border-color: var(--accent); }
-    .timeline-node.drag-over-tl { border-top: 3px solid var(--accent); }
 
     .timeline-node::before {
       content: '';
@@ -674,10 +672,8 @@
 
     .tl-time { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .tl-book-tag { background: rgba(124, 58, 237, 0.14); color: var(--accent); padding: 1px 7px; border-radius: 4px; font-size: 0.72rem; margin-right: 4px; font-weight: 600; }
-    .tl-drag-handle { cursor: grab; color: var(--text-muted); font-size: 0.88rem; padding: 0 4px; user-select: none; }
-    .tl-drag-handle:hover { color: var(--accent); }
 
-    /* 5. 世界地圖：四面八方無限制畫布 + Block 自由調大小 + 地標拖曳／鎖定 + 游標縮放 */
+    /* 5. 世界地圖 */
     .map-view { flex: 1; display: flex; flex-direction: column; padding: 12px 18px; gap: 8px; overflow: hidden; }
 
     .map-toolbar {
@@ -743,6 +739,13 @@
         radial-gradient(circle at 78% 72%, rgba(112, 72, 34, 0.28), transparent 55%),
         repeating-linear-gradient(0deg, rgba(90, 58, 25, 0.03) 0px, rgba(90, 58, 25, 0.03) 2px, transparent 2px, transparent 6px),
         linear-gradient(135deg, #e7d4b0 0%, #d4ba8a 52%, #bfa06b 100%);
+    }
+
+    .map-canvas-wrapper.style-shan-hai-map {
+      background:
+        radial-gradient(circle at 24% 30%, rgba(46, 125, 91, 0.24), transparent 52%),
+        radial-gradient(circle at 76% 68%, rgba(28, 117, 168, 0.24), transparent 55%),
+        linear-gradient(145deg, #efe6d0 0%, #dcd0b2 48%, #c5d6d2 100%);
     }
 
     .map-canvas-wrapper.style-sea-chart {
@@ -906,7 +909,7 @@
       word-break: break-word;
     }
 
-    /* Modal 彈窗（新增/編輯角色卡） */
+    /* Modal 彈窗排版整齊 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -922,14 +925,35 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 22px;
-      width: 530px;
+      padding: 24px;
+      width: 560px;
       max-width: 94vw;
       max-height: 88vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      min-height: 22px;
+      display: flex;
+      align-items: flex-end;
     }
 
     .dynamic-field-editor { display: flex; gap: 6px; align-items: center; }
@@ -949,7 +973,7 @@
       <div>
         <h1 class="landing-title">世界觀小說創作台</h1>
         <p class="landing-sub">
-          預設採用暖調淺米色紙感介面，支援多系列分卷、每書五章內滑動、寫作側欄直開角色卡、四面八方無限制畫布人物關係圖、時間線自動排序與拖曳調序，以及可自由拼砌 Block 與鎖定地標嘅世界地圖。
+          預設採用暖調淺米色紙感介面，支援多系列分卷、每書五章內滑動、寫作側欄直開角色卡、四面八方無限制畫布人物關係圖、時間線自動排序，以及內建山海地地圖模板與防變形羅盤嘅世界地圖。
         </p>
       </div>
 
@@ -1054,7 +1078,7 @@
     <!-- 右側主工作區 -->
     <main class="workspace">
 
-      <!-- 1. 寫作編輯器 + 右側簡易角色卡欄（撳入去喺右邊顯示成張角色卡） -->
+      <!-- 1. 寫作編輯器 + 右側角色卡欄 -->
       <section id="view-editor" class="view-panel active">
         <div class="editor-split">
           <div class="editor-container">
@@ -1078,7 +1102,7 @@
         </div>
       </section>
 
-      <!-- 2. 角色卡庫（已移除陣營鎖仔掣） -->
+      <!-- 2. 角色卡庫 -->
       <section id="view-characters" class="view-panel">
         <div class="char-grid-view">
           <div class="panel-header">
@@ -1117,7 +1141,7 @@
         </div>
       </section>
 
-      <!-- 3. 人物關係圖（四面八方無限制畫布 + 縮放 + 拖曳） -->
+      <!-- 3. 人物關係圖（四面八方無限制畫布 + 1:1 跟鼠標拖曳） -->
       <section id="view-graph" class="view-panel">
         <div class="graph-workspace">
           <div class="graph-main">
@@ -1141,7 +1165,7 @@
             </div>
 
             <div style="padding: 5px 16px; font-size: 0.74rem; color: var(--text-muted);">
-              💡 上下左右四面八方無限制延伸 · 滾輪以游標縮放 · 拖曳空白位平移 · 拖拉節點排位 · 撳節點睇角色卡 · 撳關係標籤可刪除
+              💡 上下左右四面八方無限制延伸 · 拖曳角色跟實鼠標唔會跳位 · 滾輪以游標縮放 · 撳節點睇角色卡 · 撳關係標籤可刪除
             </div>
 
             <div class="graph-stage" id="graph-stage" onwheel="onGraphWheelFocus(event)" onmousedown="onGraphStageMouseDown(event)">
@@ -1163,13 +1187,13 @@
         </div>
       </section>
 
-      <!-- 4. 系列時間線（書目多選篩選 + 自動按日期排序 + 編輯 + 拖曳調序） -->
+      <!-- 4. 系列時間線（書目多選篩選 + 自動按日期排序 + 行內編輯，無拖曳） -->
       <section id="view-timeline" class="view-panel">
         <div class="timeline-view">
           <div class="panel-header">
             <div>
               <h2 style="font-size: 1.25rem;">⏳ 系列大事記與時間線</h2>
-              <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">可多選篩選書目、自動按日期排序，亦支援直接編輯與拖曳搬位</p>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">可多選篩選書目，並自動按日期／年份／數字排序</p>
             </div>
           </div>
 
@@ -1194,21 +1218,22 @@
         </div>
       </section>
 
-      <!-- 5. 世界地圖（四面八方無限制畫布 + Block 自由調大小 + 地標拖曳／鎖定 + 游標縮放） -->
+      <!-- 5. 世界地圖 -->
       <section id="view-map" class="view-panel">
         <div class="map-view">
           <div class="map-toolbar">
             <span style="font-size: 0.82rem; font-weight: 700;">地圖風格：</span>
-            <select id="map-style-select" style="font-size: 0.8rem;" onchange="changeMapStyle(this.value)">
-              <option value="antique-atlas">古卷星盤羊皮紙</option>
-              <option value="sea-chart">深海航線海圖</option>
-              <option value="jade-realm">青墨群山卷軸</option>
-              <option value="tactical-grid">玄墨秘境方格</option>
+            <select id="map-style-select" style="font-size:0.8rem;" onchange="changeMapStyle(this.value)">
+              <option value="shan-hai-map">🏔️ 山海地地圖（預設模板）</option>
+              <option value="antique-atlas">📜 古卷星盤羊皮紙</option>
+              <option value="sea-chart">🌊 深海航線海圖</option>
+              <option value="jade-realm">🍃 青墨群山卷軸</option>
+              <option value="tactical-grid">📐 玄墨秘境方格</option>
             </select>
 
             <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
               <input type="checkbox" id="toggle-base-art" onchange="toggleBaseArt(this.checked)" />
-              底圖羅盤與經緯圈
+              底圖經緯圈
             </label>
 
             <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
@@ -1241,11 +1266,11 @@
             <strong>🧩 加 Block：</strong>
             <select id="new-block-type" style="font-size:0.8rem;">
               <option value="continent">🏝️ 大陸板塊</option>
-              <option value="archipelago">🪨 群島礁石</option>
+              <option value="archipelago">⚓ 群島港灣</option>
               <option value="mountains">⛰️ 山脈稜線</option>
               <option value="forest">🌲 密林樹海</option>
+              <option value="sea">🌊 廣袤海域</option>
               <option value="compass">🧭 羅盤星徽</option>
-              <option value="whirlpool">🌀 海流漩渦</option>
               <option value="scroll-banner">📜 疆域橫幅</option>
             </select>
             <input type="text" id="new-block-label" placeholder="Block 名稱..." style="width:140px; font-size:0.8rem;" />
@@ -1285,16 +1310,17 @@
           </div>
 
           <div style="font-size: 0.74rem; color: var(--text-muted);">
-            💡 上下左右無限制畫布 · 滾輪對準游標縮放 · 拖曳空白位平移 · Block 可拖曳或拉右下角自由調大細 · 拖曳地標名或徽章即可移動地標。
+            💡 上下左右無限制畫布 · 羅盤等比唔變形 · 滾輪對準游標縮放 · 拖曳空白位平移 · Block 可拖曳或拉右下角自由調大細 · 拖曳地標名即可移動地標。
           </div>
 
           <div class="map-stage" id="map-stage" onwheel="onMapWheelFocus(event)" onmousedown="onMapStageMouseDown(event)">
             <div class="map-transform-layer" id="map-transform-layer">
-              <div class="map-canvas-wrapper style-antique-atlas" id="map-wrapper" onclick="onMapCanvasClick(event)">
+              <div class="map-canvas-wrapper style-shan-hai-map" id="map-wrapper" onclick="onMapCanvasClick(event)">
                 <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
 
-                <svg id="base-world-svg" class="world-svg-overlay" viewBox="0 0 2800 1800" preserveAspectRatio="none">
-                  <g fill="none" stroke-width="2" stroke-dasharray="10 10" opacity="0.24" class="svg-grid">
+                <!-- 經緯底圖 -->
+                <svg id="base-world-svg" class="world-svg-overlay" viewBox="0 0 2800 1800" preserveAspectRatio="xMinYMin slice">
+                  <g fill="none" stroke-width="2" stroke-dasharray="10 10" opacity="0.22" class="svg-grid">
                     <circle cx="1400" cy="900" r="360" />
                     <circle cx="1400" cy="900" r="720" />
                     <line x1="0" y1="900" x2="2800" y2="900" />
@@ -1302,10 +1328,14 @@
                     <line x1="280" y1="0" x2="2520" y2="1800" />
                     <line x1="2520" y1="0" x2="280" y2="1800" />
                   </g>
-                  <g transform="translate(260, 1520)" class="svg-compass" opacity="0.65">
-                    <circle cx="0" cy="0" r="76" fill="none" stroke-width="3" />
-                    <polygon points="0,-70 16,-16 70,0 16,16 0,70 -16,16 -70,0 -16,-16" />
-                    <circle cx="0" cy="0" r="11" />
+                </svg>
+
+                <!-- 獨立等比羅盤（固定大小，唔會隨畫布拉闊而變形） -->
+                <svg id="fixed-compass-svg" width="150" height="150" viewBox="-85 -85 170 170" style="position:absolute; left:90px; bottom:90px; z-index:3; pointer-events:none;">
+                  <g class="svg-compass" opacity="0.72">
+                    <circle cx="0" cy="0" r="72" fill="none" stroke-width="3" />
+                    <polygon points="0,-66 15,-15 66,0 15,15 0,66 -15,15 -66,0 -15,-15" />
+                    <circle cx="0" cy="0" r="10" />
                   </g>
                 </svg>
 
@@ -1320,35 +1350,43 @@
     </main>
   </div>
 
-  <!-- 新增/編輯角色卡 Modal -->
+  <!-- 新增/編輯角色卡 Modal（整齊對齊排版） -->
   <div class="modal-backdrop" id="char-modal">
     <div class="modal-box">
-      <h3 id="char-modal-title">新增角色卡</h3>
+      <h3 id="char-modal-title" style="font-size:1.15rem;">編輯角色卡</h3>
       <input type="hidden" id="edit-char-id" />
 
-      <label style="font-size:0.8rem; color:var(--text-muted);">角色姓名 *</label>
-      <input type="text" id="char-name" placeholder="例如：沈清辭" />
+      <div class="field-group">
+        <label class="field-label">角色姓名 *</label>
+        <input type="text" id="char-name" placeholder="例如：角色 A" />
+      </div>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <div style="flex:1; min-width:130px;">
-          <label style="font-size:0.8rem; color:var(--text-muted);">身份 / 定位</label>
-          <input type="text" id="char-role" placeholder="例如：核心主角" style="width:100%; margin-top:4px;" />
+      <div class="modal-grid-2">
+        <div class="field-group">
+          <label class="field-label">身份 / 定位</label>
+          <input type="text" id="char-role" placeholder="例如：核心主角" />
         </div>
-        <div style="flex:1; min-width:140px;">
-          <label style="font-size:0.8rem; color:var(--text-muted);">陣營／組織（自動鎖定代表色）</label>
-          <select id="char-faction" style="width:100%; margin-top:4px;" onchange="onCharFactionChange()"></select>
-        </div>
-        <div style="flex:1; min-width:140px;">
-          <label style="font-size:0.8rem; color:var(--text-muted);">所屬系列書目</label>
-          <select id="char-book" style="width:100%; margin-top:4px;"></select>
-        </div>
-        <div>
-          <label style="font-size:0.8rem; color:var(--text-muted);">陣營代表色（已鎖定）</label>
-          <input type="color" id="char-color" value="#7c3aed" disabled style="display:block; width:48px; height:32px; margin-top:4px; background:none; border:none; opacity:0.85; cursor:not-allowed;" />
+        <div class="field-group">
+          <label class="field-label">陣營／組織（自動鎖定代表色）</label>
+          <select id="char-faction" onchange="onCharFactionChange()"></select>
         </div>
       </div>
 
-      <div style="background:var(--bg-sidebar); padding:10px; border-radius:8px; border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+      <div class="modal-grid-2">
+        <div class="field-group">
+          <label class="field-label">所屬系列書目</label>
+          <select id="char-book"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">陣營代表色（已鎖定）</label>
+          <div style="display:flex; align-items:center; gap:10px; height:36px;">
+            <input type="color" id="char-color" value="#7c3aed" disabled style="width:52px; height:32px; background:none; border:1px solid var(--border); border-radius:6px; opacity:0.9; cursor:not-allowed;" />
+            <span style="font-size:0.78rem; color:var(--text-muted);">跟隨所選陣營</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-sidebar); padding:12px; border-radius:8px; border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <label style="font-size:0.8rem; color:var(--accent); font-weight:700;">🖼️ 角色頭像圖片（可選）</label>
           <button type="button" class="icon-btn" onclick="clearCharAvatar()">清除頭像</button>
@@ -1369,12 +1407,34 @@
 
       <div class="modal-actions">
         <button class="icon-btn" onclick="closeCharModal()">取消</button>
-        <button class="btn-small-accent" style="padding: 7px 16px;" onclick="saveCharacter()">儲存並同步至關係圖</button>
+        <button class="btn-small-accent" style="padding: 8px 16px;" onclick="saveCharacter()">儲存並同步至關係圖</button>
       </div>
     </div>
   </div>
 
   <script>
+    function buildShanHaiPresetMap() {
+      return {
+        style: 'shan-hai-map',
+        showBaseArt: true,
+        imageUrl: '',
+        showNotes: true,
+        pinsLocked: false,
+        blocks: [
+          { id: 'sh_blk_1', type: 'mountains', label: '北荒昆侖山脈', x: 960, y: 380, w: 320, h: 165 },
+          { id: 'sh_blk_2', type: 'continent', label: '中州神木原', x: 920, y: 760, w: 340, h: 190 },
+          { id: 'sh_blk_3', type: 'sea', label: '東海歸墟群島', x: 1560, y: 740, w: 350, h: 210 },
+          { id: 'sh_blk_4', type: 'forest', label: '南疆十萬幽林', x: 940, y: 1160, w: 320, h: 165 },
+          { id: 'sh_blk_5', type: 'archipelago', label: '西海靈礁灣', x: 420, y: 920, w: 250, h: 150 }
+        ],
+        pins: [
+          { id: 'sh_p_1', x: 960, y: 380, icon: '⛰️', factionId: 'f_none', color: '#7c3aed', name: '天柱關', desc: '山海交界古關隘' },
+          { id: 'sh_p_2', x: 920, y: 760, icon: '🏰', factionId: 'f_dawn', color: '#d97706', name: '青陽都城', desc: '中州核心重鎮' },
+          { id: 'sh_p_3', x: 1560, y: 740, icon: '🔮', factionId: 'f_shadow', color: '#db2777', name: '歸墟海眼', desc: '潮汐異象與秘境入口' }
+        ]
+      };
+    }
+
     const defaultData = {
       darkMode: false,
       onLanding: true,
@@ -1439,35 +1499,17 @@
             { id: 't1', date: '歷元 101 年', bookId: 'b_default', title: '邊境異變', desc: '兩位角色首次交鋒並捲入事件。' }
           ],
           timelineSelectedBooks: ['ALL'],
-          map: {
-            style: 'antique-atlas',
-            showBaseArt: true,
-            imageUrl: '',
-            showNotes: true,
-            pinsLocked: false,
-            blocks: [
-              { id: 'blk1', type: 'mountains', label: '霜脊山脈', x: 1100, y: 420, w: 260, h: 150 },
-              { id: 'blk2', type: 'forest', label: '幽翠林海', x: 760, y: 860, w: 260, h: 150 }
-            ],
-            pins: [
-              { id: 'p1', x: 560, y: 480, icon: '🏰', factionId: 'f_dawn', color: '#d97706', name: '晨曦聖城', desc: '教團總部與信仰中心' },
-              { id: 'p2', x: 1280, y: 580, icon: '🏴', factionId: 'f_shadow', color: '#db2777', name: '夜幕港', desc: '暗影交易與情報交匯處' }
-            ]
-          }
+          map: buildShanHaiPresetMap()
         }
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem('world_novel_studio_v8')) || defaultData;
+    let state = JSON.parse(localStorage.getItem('world_novel_studio_v9')) || defaultData;
 
-    // 寫作右側角色卡檢視 ID（null 代表顯示簡易列表）
     let editorSelectedCharId = null;
-
-    // 時間線行內編輯 ID 與拖曳 ID
     let editingTimelineId = null;
-    let draggedTimelineId = null;
 
-    // 人物關係圖視角與拖曳狀態（支援上下左右無限制）
+    // 人物關係圖視角與 1:1 鼠標拖曳狀態
     let graphScale = 1;
     let graphPanX = 24;
     let graphPanY = 24;
@@ -1477,9 +1519,11 @@
     let graphPanStartX = 0;
     let graphPanStartY = 0;
     let draggingNode = null;
-    let nodeDragMoved = false;
+    let lastNodeMouseX = 0;
+    let lastNodeMouseY = 0;
+    let nodeDragTotalDist = 0;
 
-    // 地圖視角與拖曳狀態（支援上下左右無限制）
+    // 地圖視角與拖曳狀態
     let mapScale = 0.65;
     let mapPanX = 24;
     let mapPanY = 24;
@@ -1489,15 +1533,18 @@
     let mapPanStartX = 0;
     let mapPanStartY = 0;
     let draggedBlock = null;
+    let lastBlockMouseX = 0;
+    let lastBlockMouseY = 0;
+    let blockDragMoved = false;
     let resizingBlock = null;
     let resizeStartMouseX = 0;
     let resizeStartMouseY = 0;
     let resizeStartW = 0;
     let resizeStartH = 0;
-    let blockDragMoved = false;
     let draggedPin = null;
-    let pinDragStartClientX = 0;
-    let pinDragStartClientY = 0;
+    let lastPinMouseX = 0;
+    let lastPinMouseY = 0;
+    let pinDragTotalDist = 0;
     let pinDragMoved = false;
 
     let seriesFormMode = 'create';
@@ -1519,6 +1566,9 @@
       saveState();
       if (document.getElementById('view-graph').classList.contains('active')) {
         renderRelationGraph();
+      }
+      if (document.getElementById('view-map').classList.contains('active')) {
+        renderMap();
       }
     }
 
@@ -1620,7 +1670,7 @@
     }
 
     function saveState() {
-      localStorage.setItem('world_novel_studio_v8', JSON.stringify(state));
+      localStorage.setItem('world_novel_studio_v9', JSON.stringify(state));
       const badge = document.getElementById('save-badge');
       if (badge) {
         badge.textContent = '已儲存';
@@ -1709,7 +1759,7 @@
           relations: [],
           timeline: [],
           timelineSelectedBooks: ['ALL'],
-          map: { style: 'antique-atlas', showBaseArt: true, imageUrl: '', showNotes: true, pinsLocked: false, blocks: [], pins: [] }
+          map: buildShanHaiPresetMap()
         };
         state.series.push(newS);
         closeInlineForm('series-form');
@@ -1846,7 +1896,7 @@
       showNotice('已刪除');
     }
 
-    // --- 編輯器 + 右側角色卡（撳入去喺右邊顯示成張角色卡） ---
+    // --- 編輯器 + 右側角色卡 ---
     function loadChapterEditor() {
       const ch = getCurrentChapter();
       const titleEl = document.getElementById('editor-title');
@@ -1989,7 +2039,7 @@
       });
     }
 
-    // --- 陣營色鎖定 + 篩選 + 角色卡（已移除陣營鎖仔掣） ---
+    // --- 陣營與角色卡 ---
     function renderFactionsBar() {
       const s = getCurrentSeries();
       const list = document.getElementById('factions-list');
@@ -2165,7 +2215,6 @@
       });
     }
 
-    // 揀完陣營後直接跟隨陣營代表色且保持鎖定（disabled）
     function onCharFactionChange() {
       const fid = document.getElementById('char-faction').value;
       const f = getFactionById(fid);
@@ -2192,7 +2241,7 @@
       const row = document.createElement('div');
       row.className = 'dynamic-field-editor';
       row.innerHTML = `
-        <input type="text" class="dyn-label" placeholder="欄位名（如：能力/弱點）" value="${escapeAttr(label)}" style="width: 135px; font-size: 0.84rem;" />
+        <input type="text" class="dyn-label" placeholder="欄位名（如：能力/弱點）" value="${escapeAttr(label)}" style="width: 145px; font-size: 0.84rem;" />
         <input type="text" class="dyn-value" placeholder="內容..." value="${escapeAttr(value)}" style="flex: 1; font-size: 0.84rem;" />
         <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
       `;
@@ -2218,7 +2267,7 @@
         document.getElementById('char-avatar-url').value = c.avatar || '';
         (c.fields || []).forEach(fItem => addDynamicFieldRow(fItem.label, fItem.value));
       } else {
-        document.getElementById('char-modal-title').textContent = '新增角色卡（自動套用預設欄位 & 加入關係圖）';
+        document.getElementById('char-modal-title').textContent = '新增角色卡';
         document.getElementById('edit-char-id').value = '';
         document.getElementById('char-name').value = '';
         document.getElementById('char-role').value = '';
@@ -2299,7 +2348,7 @@
       showNotice('已刪除角色卡');
     }
 
-    // --- 人物關係圖（支援上下左右無限制） ---
+    // --- 人物關係圖（支援上下左右無限制 + 1:1 跟鼠標拖曳） ---
     function getGraphBounds(s) {
       let minX = -300;
       let minY = -300;
@@ -2525,10 +2574,12 @@
         g.onmousedown = (e) => {
           e.stopPropagation();
           draggingNode = c;
-          nodeDragMoved = false;
+          lastNodeMouseX = e.clientX;
+          lastNodeMouseY = e.clientY;
+          nodeDragTotalDist = 0;
         };
         g.onmouseup = () => {
-          if (!nodeDragMoved) openCharDrawer(c.id);
+          if (nodeDragTotalDist < 5) openCharDrawer(c.id);
         };
 
         svg.appendChild(g);
@@ -2604,7 +2655,7 @@
       document.getElementById('char-drawer').classList.remove('open');
     }
 
-    // --- 系列時間線（書目多選篩選 + 自動按日期排序 + 編輯 + 拖曳調序） ---
+    // --- 系列時間線（自動按日期排序 + 多選書目篩選 + 行內編輯，無拖曳） ---
     function parseDateSortKey(dateStr) {
       const raw = String(dateStr || '').trim();
       const isoMatch = raw.match(/(-?\d{1,5})[./\-年](\d{1,2})[./\-月](\d{1,2})/);
@@ -2729,48 +2780,6 @@
         const book = s.books.find(b => b.id === ev.bookId);
         const node = document.createElement('div');
         node.className = 'timeline-node';
-        node.draggable = true;
-        node.dataset.id = ev.id;
-
-        node.ondragstart = (e) => {
-          draggedTimelineId = ev.id;
-          node.classList.add('dragging-tl');
-          e.dataTransfer.effectAllowed = 'move';
-        };
-
-        node.ondragover = (e) => {
-          e.preventDefault();
-          if (draggedTimelineId && draggedTimelineId !== ev.id) {
-            node.classList.add('drag-over-tl');
-          }
-        };
-
-        node.ondragleave = () => {
-          node.classList.remove('drag-over-tl');
-        };
-
-        node.ondrop = (e) => {
-          e.preventDefault();
-          node.classList.remove('drag-over-tl');
-          if (!draggedTimelineId || draggedTimelineId === ev.id) return;
-          const fromIdx = s.timeline.findIndex(item => item.id === draggedTimelineId);
-          const toIdx = s.timeline.findIndex(item => item.id === ev.id);
-          if (fromIdx > -1 && toIdx > -1) {
-            const [moved] = s.timeline.splice(fromIdx, 1);
-            s.timeline.splice(toIdx, 0, moved);
-            saveState();
-            renderTimeline();
-            showNotice('已調整時間線順序');
-          }
-        };
-
-        node.ondragend = () => {
-          draggedTimelineId = null;
-          document.querySelectorAll('.timeline-node').forEach(n => {
-            n.classList.remove('dragging-tl');
-            n.classList.remove('drag-over-tl');
-          });
-        };
 
         if (editingTimelineId === ev.id) {
           const bookOptionsHtml = `<option value="">🌐 全系列通用事件</option>` +
@@ -2793,7 +2802,7 @@
         } else {
           node.innerHTML = `
             <div class="tl-time">
-              <span><span class="tl-drag-handle" title="拖曳調整順序">⠿</span> ${escapeHtml(ev.date)}</span>
+              <span>${escapeHtml(ev.date)}</span>
               <div>
                 ${book ? `<span class="tl-book-tag">📘 ${escapeHtml(book.title)}</span>` : `<span class="tl-book-tag">🌐 全系列通用</span>`}
                 <button class="del-mini" title="編輯事件" onclick="startEditTimelineEvent('${ev.id}')">✎</button>
@@ -2863,7 +2872,7 @@
       renderTimeline();
     }
 
-    // --- 世界地圖（上下左右四面八方無限制畫布 + Block 自由調大小 + 地標拖曳修正） ---
+    // --- 世界地圖 ---
     function getMapBounds(s) {
       let minX = -400;
       let minY = -400;
@@ -2944,7 +2953,6 @@
       document.getElementById('map-stage').classList.add('panning');
     }
 
-    // 將螢幕滑鼠坐標轉換為地圖世界坐標（考慮 minX/minY 偏移與 mapScale）
     function clientToWorldCoord(clientX, clientY) {
       const wrapper = document.getElementById('map-wrapper');
       const rect = wrapper.getBoundingClientRect();
@@ -2968,18 +2976,15 @@
         applyGraphTransform();
       }
 
+      // 1:1 跟鼠標移動角色節點，唔會因邊界擴展而跳位
       if (draggingNode) {
-        const gridEl = document.getElementById('graph-infinite-grid');
-        const rect = gridEl.getBoundingClientRect();
-        const minX = Number(gridEl.dataset.minX || 0);
-        const minY = Number(gridEl.dataset.minY || 0);
-        const nx = Math.round(minX + (e.clientX - rect.left) / graphScale);
-        const ny = Math.round(minY + (e.clientY - rect.top) / graphScale);
-        if (Math.abs(nx - draggingNode.x) > 3 || Math.abs(ny - draggingNode.y) > 3) {
-          nodeDragMoved = true;
-        }
-        draggingNode.x = nx;
-        draggingNode.y = ny;
+        const deltaX = (e.clientX - lastNodeMouseX) / graphScale;
+        const deltaY = (e.clientY - lastNodeMouseY) / graphScale;
+        lastNodeMouseX = e.clientX;
+        lastNodeMouseY = e.clientY;
+        nodeDragTotalDist += Math.hypot(e.movementX || 0, e.movementY || 0);
+        draggingNode.x = Math.round(draggingNode.x + deltaX);
+        draggingNode.y = Math.round(draggingNode.y + deltaY);
         renderRelationGraph();
       }
 
@@ -2990,24 +2995,26 @@
         resizingBlock.h = Math.max(60, Math.round(resizeStartH + dy));
         renderMapBlocks();
       } else if (draggedBlock) {
-        const pt = clientToWorldCoord(e.clientX, e.clientY);
-        if (Math.abs(pt.x - draggedBlock.x) > 3 || Math.abs(pt.y - draggedBlock.y) > 3) {
-          blockDragMoved = true;
-        }
-        draggedBlock.x = pt.x;
-        draggedBlock.y = pt.y;
+        const dx = (e.clientX - lastBlockMouseX) / mapScale;
+        const dy = (e.clientY - lastBlockMouseY) / mapScale;
+        lastBlockMouseX = e.clientX;
+        lastBlockMouseY = e.clientY;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) blockDragMoved = true;
+        draggedBlock.x = Math.round(draggedBlock.x + dx);
+        draggedBlock.y = Math.round(draggedBlock.y + dy);
         renderMapBlocks();
       }
 
       if (draggedPin) {
-        const dist = Math.hypot(e.clientX - pinDragStartClientX, e.clientY - pinDragStartClientY);
-        if (dist > 5) {
+        const dx = (e.clientX - lastPinMouseX) / mapScale;
+        const dy = (e.clientY - lastPinMouseY) / mapScale;
+        lastPinMouseX = e.clientX;
+        lastPinMouseY = e.clientY;
+        pinDragTotalDist += Math.hypot(e.movementX || 0, e.movementY || 0);
+        if (pinDragTotalDist > 5) {
           pinDragMoved = true;
-        }
-        if (pinDragMoved) {
-          const pt = clientToWorldCoord(e.clientX, e.clientY);
-          draggedPin.x = pt.x;
-          draggedPin.y = pt.y;
+          draggedPin.x = Math.round(draggedPin.x + dx);
+          draggedPin.y = Math.round(draggedPin.y + dy);
           renderMapPins();
         }
       }
@@ -3044,7 +3051,6 @@
           saveState();
           renderMap();
         }
-        // 短暫延遲重設 pinDragMoved，避免緊接嘅 click 誤開備註編輯
         setTimeout(() => { pinDragMoved = false; }, 40);
       }
     });
@@ -3088,11 +3094,11 @@
     function getBlockVisual(type) {
       switch (type) {
         case 'continent': return { symbol: '🏝️', bg: 'rgba(132, 169, 114, 0.36)', border: 'rgba(132, 169, 114, 0.85)', w: 280, h: 180 };
-        case 'archipelago': return { symbol: '🪨·🪨', bg: 'rgba(148, 163, 184, 0.34)', border: 'rgba(148, 163, 184, 0.85)', w: 200, h: 130 };
+        case 'archipelago': return { symbol: '⚓', bg: 'rgba(148, 163, 184, 0.34)', border: 'rgba(148, 163, 184, 0.85)', w: 210, h: 135 };
         case 'mountains': return { symbol: '⛰️⛰️', bg: 'rgba(120, 113, 108, 0.38)', border: 'rgba(168, 162, 158, 0.85)', w: 260, h: 150 };
         case 'forest': return { symbol: '🌲🌲🌲', bg: 'rgba(22, 101, 52, 0.36)', border: 'rgba(74, 222, 128, 0.75)', w: 260, h: 150 };
+        case 'sea': return { symbol: '🌊🌊', bg: 'rgba(14, 116, 144, 0.28)', border: 'rgba(56, 189, 248, 0.85)', w: 290, h: 170 };
         case 'compass': return { symbol: '🧭', bg: 'rgba(245, 158, 11, 0.24)', border: 'rgba(251, 191, 36, 0.9)', w: 150, h: 150 };
-        case 'whirlpool': return { symbol: '🌀', bg: 'rgba(56, 189, 248, 0.24)', border: 'rgba(56, 189, 248, 0.85)', w: 160, h: 160 };
         case 'scroll-banner': return { symbol: '📜', bg: 'rgba(180, 130, 70, 0.36)', border: 'rgba(217, 167, 96, 0.9)', w: 280, h: 100 };
         default: return { symbol: '🧩', bg: 'rgba(124, 58, 237, 0.25)', border: 'rgba(124, 58, 237, 0.8)', w: 220, h: 140 };
       }
@@ -3106,8 +3112,8 @@
 
       const vis = getBlockVisual(type);
       const defaultLabels = {
-        continent: '新大陸', archipelago: '群島', mountains: '山脈',
-        forest: '林地', compass: '方位', whirlpool: '海渦', 'scroll-banner': '疆域'
+        continent: '新大陸', archipelago: '群島港灣', mountains: '山脈',
+        forest: '林地', sea: '海域', compass: '方位', 'scroll-banner': '疆域'
       };
 
       s.map.blocks.push({
@@ -3175,6 +3181,8 @@
           if (e.target.closest('.map-block-controls') || e.target.closest('.block-resize-handle')) return;
           e.stopPropagation();
           draggedBlock = blk;
+          lastBlockMouseX = e.clientX;
+          lastBlockMouseY = e.clientY;
           blockDragMoved = false;
         };
 
@@ -3209,27 +3217,19 @@
       renderMap();
     }
 
-    function styleBaseSvgForPreset(styleName) {
-      const svg = document.getElementById('base-world-svg');
-      const grid = svg.querySelector('.svg-grid');
-      const compass = svg.querySelector('.svg-compass');
+    function styleCompassForPreset(styleName) {
+      const compass = document.querySelector('#fixed-compass-svg .svg-compass');
+      if (!compass) return;
 
-      if (styleName === 'antique-atlas') {
-        grid.setAttribute('stroke', 'rgba(90, 58, 25, 0.3)');
-        compass.setAttribute('stroke', 'rgba(82, 50, 18, 0.75)');
-        compass.setAttribute('fill', 'rgba(82, 50, 18, 0.45)');
-      } else if (styleName === 'sea-chart') {
-        grid.setAttribute('stroke', 'rgba(125, 211, 252, 0.25)');
-        compass.setAttribute('stroke', 'rgba(186, 230, 253, 0.75)');
+      if (styleName === 'sea-chart') {
+        compass.setAttribute('stroke', 'rgba(186, 230, 253, 0.82)');
         compass.setAttribute('fill', 'rgba(125, 211, 252, 0.45)');
-      } else if (styleName === 'jade-realm') {
-        grid.setAttribute('stroke', 'rgba(47, 94, 77, 0.22)');
-        compass.setAttribute('stroke', 'rgba(34, 70, 57, 0.65)');
-        compass.setAttribute('fill', 'rgba(47, 94, 77, 0.4)');
-      } else {
-        grid.setAttribute('stroke', 'rgba(139, 92, 246, 0.25)');
-        compass.setAttribute('stroke', 'rgba(196, 181, 253, 0.75)');
+      } else if (styleName === 'tactical-grid') {
+        compass.setAttribute('stroke', 'rgba(196, 181, 253, 0.82)');
         compass.setAttribute('fill', 'rgba(167, 139, 250, 0.45)');
+      } else {
+        compass.setAttribute('stroke', 'rgba(82, 50, 18, 0.78)');
+        compass.setAttribute('fill', 'rgba(82, 50, 18, 0.45)');
       }
     }
 
@@ -3262,13 +3262,13 @@
           ${showNoteHere ? `<div class="pin-note">${escapeHtml(pin.desc)}</div>` : ''}
         `;
 
-        // 拖曳地標時（包括地標名／徽章／備註）只做拖曳，唔會彈出備註
         el.onmousedown = (e) => {
           e.stopPropagation();
           if (isLocked) return;
           draggedPin = pin;
-          pinDragStartClientX = e.clientX;
-          pinDragStartClientY = e.clientY;
+          lastPinMouseX = e.clientX;
+          lastPinMouseY = e.clientY;
+          pinDragTotalDist = 0;
           pinDragMoved = false;
         };
 
@@ -3285,7 +3285,7 @@
 
     function renderMap() {
       const s = getCurrentSeries();
-      if (!s.map) s.map = { style: 'antique-atlas', showBaseArt: true, imageUrl: '', showNotes: true, pinsLocked: false, blocks: [], pins: [] };
+      if (!s.map) s.map = buildShanHaiPresetMap();
 
       const { minX, minY, w, h } = getMapBounds(s);
       const wrapper = document.getElementById('map-wrapper');
@@ -3306,13 +3306,13 @@
       const noteToggle = document.getElementById('toggle-pin-notes');
       const artToggle = document.getElementById('toggle-base-art');
 
-      const mapStyle = s.map.style || 'antique-atlas';
+      const mapStyle = s.map.style || 'shan-hai-map';
       styleSel.value = mapStyle;
       noteToggle.checked = s.map.showNotes !== false;
       artToggle.checked = s.map.showBaseArt !== false;
 
       wrapper.className = `map-canvas-wrapper style-${mapStyle}`;
-      styleBaseSvgForPreset(mapStyle);
+      styleCompassForPreset(mapStyle);
 
       if (s.map.imageUrl) {
         img.src = s.map.imageUrl;
@@ -3395,8 +3395,13 @@
 
     function changeMapStyle(styleName) {
       const s = getCurrentSeries();
-      s.map.style = styleName;
       s.map.imageUrl = '';
+      if (styleName === 'shan-hai-map') {
+        s.map = buildShanHaiPresetMap();
+        showNotice('已套用「山海地地圖」預設模板');
+      } else {
+        s.map.style = styleName;
+      }
       saveState();
       renderMap();
     }
