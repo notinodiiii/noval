@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界觀小說創作台 v9</title>
+  <title>世界觀小說創作台 v10</title>
   <style>
     :root {
-      /* 預設：淺米色日間主題 */
       --bg-main: #f5efe2;
       --bg-sidebar: #ece4d3;
       --bg-card: #fbf7ee;
@@ -257,6 +256,18 @@
     }
     .btn-small-accent:hover { background: var(--accent-hover); }
 
+    .btn-small-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-small-danger:hover { opacity: 0.9; }
+
     .books-tree { display: flex; flex-direction: column; gap: 8px; }
     .book-group { background: var(--bg-card); border-radius: 7px; border: 1px solid var(--border); overflow: hidden; }
 
@@ -271,7 +282,6 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* 每本書最多顯示 5 章高度，超過喺書內滑動 */
     .chapter-list { display: flex; flex-direction: column; padding: 4px; gap: 2px; max-height: 170px; overflow-y: auto; }
 
     .list-item {
@@ -311,7 +321,7 @@
     .view-panel { display: none; flex: 1; height: 100%; overflow: hidden; }
     .view-panel.active { display: flex; }
 
-    /* 1. 寫作編輯器 + 右側簡易／詳細角色卡側欄 */
+    /* 1. 寫作編輯器 + 右側角色卡欄 */
     .editor-split { flex: 1; display: flex; height: 100%; overflow: hidden; }
 
     .editor-container {
@@ -518,7 +528,7 @@
     }
     .custom-field-label { font-weight: 700; color: var(--accent); margin-right: 6px; }
 
-    /* 3. 人物關係圖（四面八方無限制畫布 + 縮放 + 1:1 拖曳） */
+    /* 3. 人物關係圖 */
     .graph-workspace { flex: 1; display: flex; height: 100%; position: relative; overflow: hidden; }
     .graph-main { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
 
@@ -586,8 +596,8 @@
     .node-group:hover .node-circle { stroke: #f59e0b; stroke-width: 3.5px; }
     .node-label { fill: var(--text-main); font-size: 13px; font-weight: 700; text-anchor: middle; pointer-events: none; }
 
-    .edge-label-bg { fill: var(--bg-card); stroke: var(--accent); stroke-width: 1.2px; rx: 4; cursor: pointer; }
-    .edge-label { fill: var(--text-main); font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; cursor: pointer; }
+    .edge-label-bg { fill: var(--bg-card); stroke: var(--accent); stroke-width: 1.2px; rx: 4; pointer-events: none; }
+    .edge-label { fill: var(--text-main); font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 
     .char-drawer {
       width: 350px;
@@ -602,7 +612,7 @@
     }
     .char-drawer.open { display: flex; }
 
-    /* 4. 系列時間線（書目多選篩選 + 自動按日期排序 + 行內編輯，無拖曳） */
+    /* 4. 系列時間線 */
     .timeline-view { flex: 1; padding: 24px 36px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
 
     .timeline-filter-box {
@@ -730,47 +740,10 @@
       position: relative;
       overflow: visible;
       border-radius: 8px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.16);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
     }
 
-    .map-canvas-wrapper.style-antique-atlas {
-      background:
-        radial-gradient(circle at 22% 28%, rgba(168, 122, 62, 0.28), transparent 52%),
-        radial-gradient(circle at 78% 72%, rgba(112, 72, 34, 0.28), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(90, 58, 25, 0.03) 0px, rgba(90, 58, 25, 0.03) 2px, transparent 2px, transparent 6px),
-        linear-gradient(135deg, #e7d4b0 0%, #d4ba8a 52%, #bfa06b 100%);
-    }
-
-    .map-canvas-wrapper.style-shan-hai-map {
-      background:
-        radial-gradient(circle at 24% 30%, rgba(46, 125, 91, 0.24), transparent 52%),
-        radial-gradient(circle at 76% 68%, rgba(28, 117, 168, 0.24), transparent 55%),
-        linear-gradient(145deg, #efe6d0 0%, #dcd0b2 48%, #c5d6d2 100%);
-    }
-
-    .map-canvas-wrapper.style-sea-chart {
-      background:
-        radial-gradient(circle at 30% 35%, rgba(56, 189, 248, 0.18), transparent 55%),
-        radial-gradient(circle at 72% 68%, rgba(139, 92, 246, 0.16), transparent 55%),
-        linear-gradient(160deg, #102033 0%, #172a42 55%, #0d1826 100%);
-    }
-
-    .map-canvas-wrapper.style-jade-realm {
-      background:
-        radial-gradient(ellipse at 28% 60%, rgba(52, 110, 88, 0.22), transparent 58%),
-        radial-gradient(ellipse at 76% 32%, rgba(120, 130, 95, 0.18), transparent 52%),
-        linear-gradient(155deg, #f0ece1 0%, #e1dac9 60%, #cfc6b2 100%);
-    }
-
-    .map-canvas-wrapper.style-tactical-grid {
-      background:
-        linear-gradient(to right, rgba(139, 92, 246, 0.18) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(139, 92, 246, 0.18) 1px, transparent 1px),
-        linear-gradient(180deg, #151722 0%, #0f111a 100%);
-      background-size: 80px 80px, 80px 80px, 100% 100%;
-    }
-
-    .world-svg-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .world-svg-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 
     .map-canvas-wrapper img.custom-map-img {
       position: absolute;
@@ -779,6 +752,7 @@
       height: 100%;
       object-fit: cover;
       pointer-events: none;
+      z-index: 1;
     }
 
     .map-blocks-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
@@ -793,7 +767,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      border: 1.5px dashed rgba(120, 100, 70, 0.55);
+      border: 1.5px dashed rgba(255, 255, 255, 0.55);
     }
 
     .map-block:hover { box-shadow: 0 0 0 2px var(--accent); z-index: 4; }
@@ -909,7 +883,7 @@
       word-break: break-word;
     }
 
-    /* Modal 彈窗排版整齊 */
+    /* Modal 彈窗排版 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -935,27 +909,9 @@
       gap: 14px;
     }
 
-    .modal-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      line-height: 1.35;
-      min-height: 22px;
-      display: flex;
-      align-items: flex-end;
-    }
-
+    .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; min-height: 22px; display: flex; align-items: flex-end; }
     .dynamic-field-editor { display: flex; gap: 6px; align-items: center; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
   </style>
@@ -973,7 +929,7 @@
       <div>
         <h1 class="landing-title">世界觀小說創作台</h1>
         <p class="landing-sub">
-          預設採用暖調淺米色紙感介面，支援多系列分卷、每書五章內滑動、寫作側欄直開角色卡、四面八方無限制畫布人物關係圖、時間線自動排序，以及內建山海地地圖模板與防變形羅盤嘅世界地圖。
+          支援多系列分卷、每書五章內滑動、寫作側欄直開角色卡、四面八方無限制畫布人物關係圖、時間線自動排序，以及內建山海地地形生成與隨機山海地配置嘅世界地圖。
         </p>
       </div>
 
@@ -985,7 +941,7 @@
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">所有修改會自動儲存於本機瀏覽器</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">自動繼承舊版本紀錄 · 建議定期按「備份全部」匯出 JSON</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
       </div>
     </div>
@@ -1141,7 +1097,7 @@
         </div>
       </section>
 
-      <!-- 3. 人物關係圖（四面八方無限制畫布 + 1:1 跟鼠標拖曳） -->
+      <!-- 3. 人物關係圖 -->
       <section id="view-graph" class="view-panel">
         <div class="graph-workspace">
           <div class="graph-main">
@@ -1153,8 +1109,13 @@
                 <option value="both">雙向 ↔</option>
               </select>
               <select id="rel-to" style="font-size: 0.82rem;"></select>
-              <input type="text" id="rel-label" placeholder="關係（如：師徒 / 暗戀 / 宿敵）" style="width: 165px; font-size: 0.82rem;" />
+              <input type="text" id="rel-label" placeholder="關係（如：師徒 / 暗戀 / 宿敵）" style="width: 155px; font-size: 0.82rem;" />
               <button class="btn-small-accent" onclick="addRelation()">連接關係</button>
+
+              <span style="color:var(--border);">|</span>
+
+              <select id="rel-delete-select" style="font-size: 0.82rem; max-width: 210px;"></select>
+              <button class="btn-small-danger" onclick="deleteSelectedRelation()">🗑️ 刪除關係</button>
 
               <div class="zoom-controls" style="margin-left:auto;">
                 <button class="zoom-btn" title="縮小" onclick="zoomGraphAtCenter(0.85)">－</button>
@@ -1165,7 +1126,7 @@
             </div>
 
             <div style="padding: 5px 16px; font-size: 0.74rem; color: var(--text-muted);">
-              💡 上下左右四面八方無限制延伸 · 拖曳角色跟實鼠標唔會跳位 · 滾輪以游標縮放 · 撳節點睇角色卡 · 撳關係標籤可刪除
+              💡 上下左右四面八方無限制延伸 · 拖曳角色 1:1 跟實鼠標 · 滾輪以游標縮放 · 撳節點睇角色卡 · 要刪關係請用上方「🗑️ 刪除關係」掣（唔會誤刪）
             </div>
 
             <div class="graph-stage" id="graph-stage" onwheel="onGraphWheelFocus(event)" onmousedown="onGraphStageMouseDown(event)">
@@ -1187,7 +1148,7 @@
         </div>
       </section>
 
-      <!-- 4. 系列時間線（書目多選篩選 + 自動按日期排序 + 行內編輯，無拖曳） -->
+      <!-- 4. 系列時間線 -->
       <section id="view-timeline" class="view-panel">
         <div class="timeline-view">
           <div class="panel-header">
@@ -1224,22 +1185,24 @@
           <div class="map-toolbar">
             <span style="font-size: 0.82rem; font-weight: 700;">地圖風格：</span>
             <select id="map-style-select" style="font-size:0.8rem;" onchange="changeMapStyle(this.value)">
-              <option value="shan-hai-map">🏔️ 山海地地圖（預設模板）</option>
-              <option value="antique-atlas">📜 古卷星盤羊皮紙</option>
-              <option value="sea-chart">🌊 深海航線海圖</option>
-              <option value="jade-realm">🍃 青墨群山卷軸</option>
-              <option value="tactical-grid">📐 玄墨秘境方格</option>
+              <option value="shan-hai-map">🏔️ 山海地地圖</option>
+              <option value="antique-atlas">📜 古卷羊皮紙地理圖</option>
+              <option value="sea-chart">🌊 深海群島海圖</option>
+              <option value="jade-realm">🍃 青墨山河卷軸</option>
+              <option value="tactical-grid">📐 玄墨秘境地形圖</option>
             </select>
+
+            <button class="btn-small-accent" onclick="randomizeShanHaiTerrain()">🎲 隨機生成山海地</button>
 
             <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
               <input type="checkbox" id="toggle-base-art" onchange="toggleBaseArt(this.checked)" />
-              底圖經緯圈
+              經緯圈
             </label>
 
             <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
             <button class="icon-btn" onclick="document.getElementById('map-upload').click()">📁 自訂底圖</button>
             <button class="icon-btn" onclick="toggleInlineForm('map-url-form', 'map-url-input')">🔗 貼網址</button>
-            <button class="icon-btn" onclick="clearCustomMapImage()">↺ 用預設底圖</button>
+            <button class="icon-btn" onclick="clearCustomMapImage()">↺ 用地形底圖</button>
 
             <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
               <input type="checkbox" id="toggle-pin-notes" onchange="togglePinNotes(this.checked)" />
@@ -1310,29 +1273,20 @@
           </div>
 
           <div style="font-size: 0.74rem; color: var(--text-muted);">
-            💡 上下左右無限制畫布 · 羅盤等比唔變形 · 滾輪對準游標縮放 · 拖曳空白位平移 · Block 可拖曳或拉右下角自由調大細 · 拖曳地標名即可移動地標。
+            💡 每個風格都有山、海、陸地與群島地形 · 可按「🎲 隨機生成山海地」洗牌重排 · 羅盤等比唔變形 · 滾輪對準游標縮放 · 拖曳空白位平移。
           </div>
 
           <div class="map-stage" id="map-stage" onwheel="onMapWheelFocus(event)" onmousedown="onMapStageMouseDown(event)">
             <div class="map-transform-layer" id="map-transform-layer">
-              <div class="map-canvas-wrapper style-shan-hai-map" id="map-wrapper" onclick="onMapCanvasClick(event)">
+              <div class="map-canvas-wrapper" id="map-wrapper" onclick="onMapCanvasClick(event)">
                 <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
 
-                <!-- 經緯底圖 -->
-                <svg id="base-world-svg" class="world-svg-overlay" viewBox="0 0 2800 1800" preserveAspectRatio="xMinYMin slice">
-                  <g fill="none" stroke-width="2" stroke-dasharray="10 10" opacity="0.22" class="svg-grid">
-                    <circle cx="1400" cy="900" r="360" />
-                    <circle cx="1400" cy="900" r="720" />
-                    <line x1="0" y1="900" x2="2800" y2="900" />
-                    <line x1="1400" y1="0" x2="1400" y2="1800" />
-                    <line x1="280" y1="0" x2="2520" y2="1800" />
-                    <line x1="2520" y1="0" x2="280" y2="1800" />
-                  </g>
-                </svg>
+                <!-- 向量山海地地形底圖 -->
+                <svg id="base-world-svg" class="world-svg-overlay" viewBox="0 0 2800 1800" preserveAspectRatio="xMidYMid slice"></svg>
 
-                <!-- 獨立等比羅盤（固定大小，唔會隨畫布拉闊而變形） -->
-                <svg id="fixed-compass-svg" width="150" height="150" viewBox="-85 -85 170 170" style="position:absolute; left:90px; bottom:90px; z-index:3; pointer-events:none;">
-                  <g class="svg-compass" opacity="0.72">
+                <!-- 獨立等比羅盤 -->
+                <svg id="fixed-compass-svg" width="140" height="140" viewBox="-85 -85 170 170" style="position:absolute; left:70px; bottom:70px; z-index:3; pointer-events:none;">
+                  <g class="svg-compass" opacity="0.78">
                     <circle cx="0" cy="0" r="72" fill="none" stroke-width="3" />
                     <polygon points="0,-66 15,-15 66,0 15,15 0,66 -15,15 -66,0 -15,-15" />
                     <circle cx="0" cy="0" r="10" />
@@ -1350,7 +1304,7 @@
     </main>
   </div>
 
-  <!-- 新增/編輯角色卡 Modal（整齊對齊排版） -->
+  <!-- 新增/編輯角色卡 Modal -->
   <div class="modal-backdrop" id="char-modal">
     <div class="modal-box">
       <h3 id="char-modal-title" style="font-size:1.15rem;">編輯角色卡</h3>
@@ -1413,24 +1367,51 @@
   </div>
 
   <script>
-    function buildShanHaiPresetMap() {
+    const STORAGE_KEY = 'world_novel_studio_v10';
+    const LEGACY_KEYS = [
+      'world_novel_studio_v9',
+      'world_novel_studio_v8',
+      'world_novel_studio_v7',
+      'world_novel_studio_v6',
+      'world_novel_studio_v5',
+      'world_novel_studio_v4',
+      'world_novel_studio_v3',
+      'world_novel_studio_v2',
+      'world_novel_studio_v1'
+    ];
+
+    function generateTerrainSeed() {
+      return Math.floor(Math.random() * 900000) + 100000;
+    }
+
+    function buildShanHaiPresetMap(seed = generateTerrainSeed(), style = 'shan-hai-map') {
+      const rng = createSeededRng(seed);
+      const landCenters = [
+        { x: 640 + Math.round((rng() - 0.5) * 260), y: 520 + Math.round((rng() - 0.5) * 180), rx: 320, ry: 210, label: '北荒山域' },
+        { x: 1180 + Math.round((rng() - 0.5) * 280), y: 840 + Math.round((rng() - 0.5) * 200), rx: 390, ry: 250, label: '中州神木原' },
+        { x: 1840 + Math.round((rng() - 0.5) * 260), y: 660 + Math.round((rng() - 0.5) * 180), rx: 280, ry: 195, label: '東海群島' },
+        { x: 960 + Math.round((rng() - 0.5) * 260), y: 1290 + Math.round((rng() - 0.5) * 160), rx: 330, ry: 185, label: '南疆幽林' },
+        { x: 520 + Math.round((rng() - 0.5) * 200), y: 1050 + Math.round((rng() - 0.5) * 180), rx: 210, ry: 150, label: '西海靈礁' }
+      ];
+
       return {
-        style: 'shan-hai-map',
+        style,
+        terrainSeed: seed,
         showBaseArt: true,
         imageUrl: '',
         showNotes: true,
         pinsLocked: false,
         blocks: [
-          { id: 'sh_blk_1', type: 'mountains', label: '北荒昆侖山脈', x: 960, y: 380, w: 320, h: 165 },
-          { id: 'sh_blk_2', type: 'continent', label: '中州神木原', x: 920, y: 760, w: 340, h: 190 },
-          { id: 'sh_blk_3', type: 'sea', label: '東海歸墟群島', x: 1560, y: 740, w: 350, h: 210 },
-          { id: 'sh_blk_4', type: 'forest', label: '南疆十萬幽林', x: 940, y: 1160, w: 320, h: 165 },
-          { id: 'sh_blk_5', type: 'archipelago', label: '西海靈礁灣', x: 420, y: 920, w: 250, h: 150 }
+          { id: 'sh_blk_1', type: 'mountains', label: landCenters[0].label, x: landCenters[0].x, y: landCenters[0].y, w: 300, h: 160 },
+          { id: 'sh_blk_2', type: 'continent', label: landCenters[1].label, x: landCenters[1].x, y: landCenters[1].y, w: 340, h: 190 },
+          { id: 'sh_blk_3', type: 'archipelago', label: landCenters[2].label, x: landCenters[2].x, y: landCenters[2].y, w: 280, h: 170 },
+          { id: 'sh_blk_4', type: 'forest', label: landCenters[3].label, x: landCenters[3].x, y: landCenters[3].y, w: 310, h: 165 },
+          { id: 'sh_blk_5', type: 'sea', label: '歸墟深海', x: 1560 + Math.round((rng() - 0.5) * 220), y: 1220 + Math.round((rng() - 0.5) * 160), w: 290, h: 160 }
         ],
         pins: [
-          { id: 'sh_p_1', x: 960, y: 380, icon: '⛰️', factionId: 'f_none', color: '#7c3aed', name: '天柱關', desc: '山海交界古關隘' },
-          { id: 'sh_p_2', x: 920, y: 760, icon: '🏰', factionId: 'f_dawn', color: '#d97706', name: '青陽都城', desc: '中州核心重鎮' },
-          { id: 'sh_p_3', x: 1560, y: 740, icon: '🔮', factionId: 'f_shadow', color: '#db2777', name: '歸墟海眼', desc: '潮汐異象與秘境入口' }
+          { id: 'sh_p_1', x: landCenters[0].x, y: landCenters[0].y, icon: '⛰️', factionId: 'f_none', color: '#7c3aed', name: '天柱關', desc: '山海交界古關隘' },
+          { id: 'sh_p_2', x: landCenters[1].x, y: landCenters[1].y, icon: '🏰', factionId: 'f_dawn', color: '#d97706', name: '青陽都城', desc: '中州核心重鎮' },
+          { id: 'sh_p_3', x: landCenters[2].x, y: landCenters[2].y, icon: '🔮', factionId: 'f_shadow', color: '#db2777', name: '歸墟海眼', desc: '潮汐異象與秘境入口' }
         ]
       };
     }
@@ -1499,17 +1480,35 @@
             { id: 't1', date: '歷元 101 年', bookId: 'b_default', title: '邊境異變', desc: '兩位角色首次交鋒並捲入事件。' }
           ],
           timelineSelectedBooks: ['ALL'],
-          map: buildShanHaiPresetMap()
+          map: buildShanHaiPresetMap(202612, 'shan-hai-map')
         }
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem('world_novel_studio_v9')) || defaultData;
+    function loadInitialState() {
+      const current = localStorage.getItem(STORAGE_KEY);
+      if (current) {
+        try { return JSON.parse(current); } catch {}
+      }
+      for (const oldKey of LEGACY_KEYS) {
+        const raw = localStorage.getItem(oldKey);
+        if (raw) {
+          try {
+            const migrated = JSON.parse(raw);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          } catch {}
+        }
+      }
+      return defaultData;
+    }
+
+    let state = loadInitialState();
 
     let editorSelectedCharId = null;
     let editingTimelineId = null;
 
-    // 人物關係圖視角與 1:1 鼠標拖曳狀態
+    // 人物關係圖視角與 1:1 跟鼠標拖曳狀態
     let graphScale = 1;
     let graphPanX = 24;
     let graphPanY = 24;
@@ -1649,6 +1648,8 @@
       if (!s.defaultFieldLabels) s.defaultFieldLabels = ['性格', '背景'];
       if (!s.factions) s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed' }];
       if (!s.timelineSelectedBooks) s.timelineSelectedBooks = ['ALL'];
+      if (!s.map) s.map = buildShanHaiPresetMap();
+      if (!s.map.terrainSeed) s.map.terrainSeed = 202612;
       return s;
     }
     function getCurrentBook() {
@@ -1670,7 +1671,7 @@
     }
 
     function saveState() {
-      localStorage.setItem('world_novel_studio_v9', JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       const badge = document.getElementById('save-badge');
       if (badge) {
         badge.textContent = '已儲存';
@@ -1759,7 +1760,7 @@
           relations: [],
           timeline: [],
           timelineSelectedBooks: ['ALL'],
-          map: buildShanHaiPresetMap()
+          map: buildShanHaiPresetMap(generateTerrainSeed(), 'shan-hai-map')
         };
         state.series.push(newS);
         closeInlineForm('series-form');
@@ -2348,7 +2349,7 @@
       showNotice('已刪除角色卡');
     }
 
-    // --- 人物關係圖（支援上下左右無限制 + 1:1 跟鼠標拖曳） ---
+    // --- 人物關係圖 ---
     function getGraphBounds(s) {
       let minX = -300;
       let minY = -300;
@@ -2404,13 +2405,48 @@
     }
 
     function onGraphStageMouseDown(e) {
-      if (e.target.closest('.node-group') || e.target.closest('.edge-label-bg') || e.target.closest('.edge-label')) return;
+      if (e.target.closest('.node-group')) return;
       isPanningGraph = true;
       graphPanStartMouseX = e.clientX;
       graphPanStartMouseY = e.clientY;
       graphPanStartX = graphPanX;
       graphPanStartY = graphPanY;
       document.getElementById('graph-stage').classList.add('panning');
+    }
+
+    function renderRelationDeleteSelect(s) {
+      const sel = document.getElementById('rel-delete-select');
+      const prev = sel.value;
+      sel.innerHTML = '';
+
+      if (!s.relations.length) {
+        sel.innerHTML = `<option value="">（暫無已建立關係）</option>`;
+        return;
+      }
+
+      s.relations.forEach(r => {
+        const c1 = s.characters.find(c => c.id === r.from);
+        const c2 = s.characters.find(c => c.id === r.to);
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = `${c1?.name || '?'} — ${c2?.name || '?'}（${r.label}）`;
+        sel.appendChild(opt);
+      });
+
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function deleteSelectedRelation() {
+      const relId = document.getElementById('rel-delete-select').value;
+      if (!relId) { showNotice('請先選擇要刪除嘅關係'); return; }
+      const s = getCurrentSeries();
+      const target = s.relations.find(r => r.id === relId);
+      s.relations = s.relations.filter(r => r.id !== relId);
+      saveState();
+      renderRelationGraph();
+      showNotice(target ? `已刪除關係「${target.label}」` : '已刪除關係');
     }
 
     function renderRelationGraph() {
@@ -2456,6 +2492,8 @@
       if (prevFrom) fromSel.value = prevFrom;
       if (prevTo) toSel.value = prevTo;
 
+      renderRelationDeleteSelect(s);
+
       const pairGroups = {};
       s.relations.forEach(rel => {
         const key = [rel.from, rel.to].sort().join('__');
@@ -2493,9 +2531,8 @@
 
           const labelX = midX;
           const labelY = midY + (idx % 2 === 0 ? -21 : 23) + (offsetIndex * 8);
-          const dirSymbol = rel.dir === 'both' ? '↔' : '→';
-          const textContent = `${dirSymbol} ${rel.label}`;
-          const labelWidth = Math.max(54, textContent.length * 11 + 16);
+          const textContent = rel.label;
+          const labelWidth = Math.max(48, textContent.length * 11 + 14);
 
           const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
           rect.setAttribute('x', labelX - labelWidth / 2);
@@ -2509,15 +2546,6 @@
           text.setAttribute('y', labelY);
           text.setAttribute('class', 'edge-label');
           text.textContent = textContent;
-
-          const removeHandler = () => {
-            s.relations = s.relations.filter(r => r.id !== rel.id);
-            saveState();
-            renderRelationGraph();
-            showNotice(`已移除關係「${rel.label}」`);
-          };
-          rect.onclick = removeHandler;
-          text.onclick = removeHandler;
 
           svg.appendChild(rect);
           svg.appendChild(text);
@@ -2655,7 +2683,7 @@
       document.getElementById('char-drawer').classList.remove('open');
     }
 
-    // --- 系列時間線（自動按日期排序 + 多選書目篩選 + 行內編輯，無拖曳） ---
+    // --- 系列時間線 ---
     function parseDateSortKey(dateStr) {
       const raw = String(dateStr || '').trim();
       const isoMatch = raw.match(/(-?\d{1,5})[./\-年](\d{1,2})[./\-月](\d{1,2})/);
@@ -2872,12 +2900,246 @@
       renderTimeline();
     }
 
-    // --- 世界地圖 ---
+    // --- 世界地圖 + 向量山海地地形生成 + 隨機生成山海地 ---
+    function createSeededRng(seed) {
+      let a = (seed >>> 0) || 123456;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildOrganicBlobPath(cx, cy, rx, ry, rng, pts = 18, wobble = 0.24) {
+      const coords = [];
+      for (let i = 0; i < pts; i++) {
+        const angle = (i / pts) * Math.PI * 2;
+        const radMod = 1 + (rng() - 0.5) * 2 * wobble + Math.sin(angle * 3 + rng() * 2) * 0.08;
+        const px = cx + Math.cos(angle) * rx * radMod;
+        const py = cy + Math.sin(angle) * ry * radMod;
+        coords.push([px, py]);
+      }
+      let d = '';
+      for (let i = 0; i < coords.length; i++) {
+        const [x0, y0] = coords[i];
+        const [x1, y1] = coords[(i + 1) % coords.length];
+        const mx = (x0 + x1) / 2;
+        const my = (y0 + y1) / 2;
+        if (i === 0) {
+          const [xPrev, yPrev] = coords[coords.length - 1];
+          d += `M ${(xPrev + x0) / 2} ${(yPrev + y0) / 2} `;
+        }
+        d += `Q ${x0} ${y0} ${mx} ${my} `;
+      }
+      return d + 'Z';
+    }
+
+    function getStylePalette(styleName) {
+      switch (styleName) {
+        case 'antique-atlas':
+          return {
+            seaBg: '#c9b285',
+            shallowWater: 'rgba(182, 152, 102, 0.45)',
+            landFill: '#b8c492',
+            landStroke: '#6f5c3e',
+            highlandFill: '#c7ae7c',
+            mountainFill: '#8c6d4a',
+            mountainPeak: '#efe3c8',
+            forestFill: '#6f8f5b',
+            gridStroke: 'rgba(92, 62, 28, 0.24)',
+            compassStroke: 'rgba(82, 50, 18, 0.8)',
+            compassFill: 'rgba(82, 50, 18, 0.45)'
+          };
+        case 'sea-chart':
+          return {
+            seaBg: '#1c4d6e',
+            shallowWater: 'rgba(56, 189, 248, 0.24)',
+            landFill: '#5a8f6d',
+            landStroke: '#bae6fd',
+            highlandFill: '#7ca376',
+            mountainFill: '#8d7b68',
+            mountainPeak: '#e2e8f0',
+            forestFill: '#3f7858',
+            gridStroke: 'rgba(186, 230, 253, 0.22)',
+            compassStroke: 'rgba(186, 230, 253, 0.85)',
+            compassFill: 'rgba(125, 211, 252, 0.45)'
+          };
+        case 'jade-realm':
+          return {
+            seaBg: '#b8d1cc',
+            shallowWater: 'rgba(116, 168, 161, 0.35)',
+            landFill: '#a7c49e',
+            landStroke: '#436355',
+            highlandFill: '#c6cfa9',
+            mountainFill: '#6b8278',
+            mountainPeak: '#f4f7f2',
+            forestFill: '#598769',
+            gridStroke: 'rgba(54, 82, 68, 0.22)',
+            compassStroke: 'rgba(42, 68, 56, 0.82)',
+            compassFill: 'rgba(42, 68, 56, 0.45)'
+          };
+        case 'tactical-grid':
+          return {
+            seaBg: '#161e2e',
+            shallowWater: 'rgba(99, 102, 241, 0.22)',
+            landFill: '#2f483e',
+            landStroke: '#a78bfa',
+            highlandFill: '#453f5e',
+            mountainFill: '#645c85',
+            mountainPeak: '#ede9fe',
+            forestFill: '#255241',
+            gridStroke: 'rgba(167, 139, 250, 0.22)',
+            compassStroke: 'rgba(196, 181, 253, 0.85)',
+            compassFill: 'rgba(167, 139, 250, 0.45)'
+          };
+        case 'shan-hai-map':
+        default:
+          return {
+            seaBg: '#7ab3c4',
+            shallowWater: 'rgba(166, 214, 222, 0.55)',
+            landFill: '#9fc28b',
+            landStroke: '#4c6644',
+            highlandFill: '#c7be8b',
+            mountainFill: '#7d7568',
+            mountainPeak: '#f6f3ea',
+            forestFill: '#5d9163',
+            gridStroke: 'rgba(58, 78, 58, 0.2)',
+            compassStroke: 'rgba(52, 64, 48, 0.82)',
+            compassFill: 'rgba(52, 64, 48, 0.45)'
+          };
+      }
+    }
+
+    function renderProceduralTerrainSvg(styleName, seed, showGrid) {
+      const svg = document.getElementById('base-world-svg');
+      const pal = getStylePalette(styleName);
+      const rng = createSeededRng(seed);
+
+      const continents = [
+        { cx: 640 + (rng() - 0.5) * 220, cy: 520 + (rng() - 0.5) * 160, rx: 350, ry: 230 },
+        { cx: 1220 + (rng() - 0.5) * 240, cy: 840 + (rng() - 0.5) * 180, rx: 430, ry: 280 },
+        { cx: 1920 + (rng() - 0.5) * 220, cy: 650 + (rng() - 0.5) * 160, rx: 270, ry: 210 },
+        { cx: 980 + (rng() - 0.5) * 220, cy: 1300 + (rng() - 0.5) * 150, rx: 360, ry: 205 },
+        { cx: 1740 + (rng() - 0.5) * 240, cy: 1260 + (rng() - 0.5) * 170, rx: 250, ry: 175 }
+      ];
+
+      let html = `<rect x="0" y="0" width="2800" height="1800" fill="${pal.seaBg}" />`;
+
+      // 海洋波浪與深淺海等深線
+      for (let i = 0; i < 18; i++) {
+        const wx = 120 + rng() * 2560;
+        const wy = 120 + rng() * 1560;
+        const wr = 70 + rng() * 140;
+        html += `<ellipse cx="${wx.toFixed(0)}" cy="${wy.toFixed(0)}" rx="${wr.toFixed(0)}" ry="${(wr * 0.45).toFixed(0)}" fill="${pal.shallowWater}" />`;
+      }
+
+      for (let i = 0; i < 24; i++) {
+        const vx = 140 + rng() * 2520;
+        const vy = 140 + rng() * 1520;
+        html += `<path d="M ${vx.toFixed(0)} ${vy.toFixed(0)} Q ${(vx + 22).toFixed(0)} ${(vy - 8).toFixed(0)} ${(vx + 44).toFixed(0)} ${vy.toFixed(0)}" fill="none" stroke="${pal.gridStroke}" stroke-width="2" stroke-linecap="round" />`;
+      }
+
+      // 陸地與群島
+      continents.forEach(c => {
+        const shorePath = buildOrganicBlobPath(c.cx, c.cy, c.rx * 1.12, c.ry * 1.12, rng, 18, 0.25);
+        const landPath = buildOrganicBlobPath(c.cx, c.cy, c.rx, c.ry, rng, 20, 0.22);
+        const highPath = buildOrganicBlobPath(
+          c.cx + (rng() - 0.5) * 60,
+          c.cy + (rng() - 0.5) * 50,
+          c.rx * 0.58,
+          c.ry * 0.56,
+          rng,
+          14,
+          0.25
+        );
+
+        html += `<path d="${shorePath}" fill="${pal.shallowWater}" />`;
+        html += `<path d="${landPath}" fill="${pal.landFill}" stroke="${pal.landStroke}" stroke-width="3.5" />`;
+        html += `<path d="${highPath}" fill="${pal.highlandFill}" opacity="0.82" />`;
+
+        // 森林斑塊
+        for (let f = 0; f < 4; f++) {
+          const fx = c.cx + (rng() - 0.5) * c.rx * 1.1;
+          const fy = c.cy + (rng() - 0.5) * c.ry * 1.1;
+          html += `<circle cx="${fx.toFixed(0)}" cy="${fy.toFixed(0)}" r="${(18 + rng() * 24).toFixed(0)}" fill="${pal.forestFill}" opacity="0.55" />`;
+        }
+
+        // 山脈三角峰
+        const peaks = 4 + Math.floor(rng() * 3);
+        for (let p = 0; p < peaks; p++) {
+          const px = c.cx + (p - peaks / 2) * 38 + (rng() - 0.5) * 24;
+          const py = c.cy + (rng() - 0.5) * 65;
+          const pw = 24 + rng() * 18;
+          const ph = 28 + rng() * 22;
+          html += `
+            <polygon points="${px.toFixed(0)},${(py - ph).toFixed(0)} ${(px - pw).toFixed(0)},${(py + ph * 0.45).toFixed(0)} ${(px + pw).toFixed(0)},${(py + ph * 0.45).toFixed(0)}" fill="${pal.mountainFill}" stroke="${pal.landStroke}" stroke-width="1.5" />
+            <polygon points="${px.toFixed(0)},${(py - ph).toFixed(0)} ${(px - pw * 0.34).toFixed(0)},${(py - ph * 0.25).toFixed(0)} ${(px + pw * 0.34).toFixed(0)},${(py - ph * 0.25).toFixed(0)}" fill="${pal.mountainPeak}" opacity="0.85" />
+          `;
+        }
+
+        // 週邊小島
+        for (let isl = 0; isl < 3; isl++) {
+          const ang = rng() * Math.PI * 2;
+          const distR = c.rx * 1.25 + 40 + rng() * 70;
+          const ix = c.cx + Math.cos(ang) * distR;
+          const iy = c.cy + Math.sin(ang) * distR;
+          const ir = 16 + rng() * 24;
+          const islPath = buildOrganicBlobPath(ix, iy, ir, ir * 0.78, rng, 10, 0.25);
+          html += `<path d="${islPath}" fill="${pal.landFill}" stroke="${pal.landStroke}" stroke-width="2.5" />`;
+        }
+      });
+
+      if (showGrid) {
+        html += `
+          <g fill="none" stroke="${pal.gridStroke}" stroke-width="2" stroke-dasharray="10 10">
+            <circle cx="1400" cy="900" r="360" />
+            <circle cx="1400" cy="900" r="720" />
+            <line x1="0" y1="900" x2="2800" y2="900" />
+            <line x1="1400" y1="0" x2="1400" y2="1800" />
+          </g>
+        `;
+      }
+
+      svg.innerHTML = html;
+
+      const compass = document.querySelector('#fixed-compass-svg .svg-compass');
+      if (compass) {
+        compass.setAttribute('stroke', pal.compassStroke);
+        compass.setAttribute('fill', pal.compassFill);
+      }
+    }
+
+    function randomizeShanHaiTerrain() {
+      const s = getCurrentSeries();
+      const currentStyle = s.map?.style || 'shan-hai-map';
+      const nextSeed = generateTerrainSeed();
+      const prevCustomImg = s.map?.imageUrl || '';
+      const prevShowNotes = s.map?.showNotes !== false;
+      const prevShowBaseArt = s.map?.showBaseArt !== false;
+      const prevPinsLocked = Boolean(s.map?.pinsLocked);
+
+      const generated = buildShanHaiPresetMap(nextSeed, currentStyle);
+      s.map = {
+        ...generated,
+        imageUrl: prevCustomImg,
+        showNotes: prevShowNotes,
+        showBaseArt: prevShowBaseArt,
+        pinsLocked: prevPinsLocked
+      };
+
+      saveState();
+      renderMap();
+      showNotice(`已隨機生成新山海地配置（種子 #${nextSeed}）`);
+    }
+
+    // --- 世界地圖互動 ---
     function getMapBounds(s) {
-      let minX = -400;
-      let minY = -400;
-      let maxX = 2400;
-      let maxY = 1600;
+      let minX = 0;
+      let minY = 0;
+      let maxX = 2800;
+      let maxY = 1800;
 
       (s.map?.blocks || []).forEach(b => {
         const hw = (b.w || 220) / 2 + 120;
@@ -2976,7 +3238,6 @@
         applyGraphTransform();
       }
 
-      // 1:1 跟鼠標移動角色節點，唔會因邊界擴展而跳位
       if (draggingNode) {
         const deltaX = (e.clientX - lastNodeMouseX) / graphScale;
         const deltaY = (e.clientY - lastNodeMouseY) / graphScale;
@@ -3217,22 +3478,6 @@
       renderMap();
     }
 
-    function styleCompassForPreset(styleName) {
-      const compass = document.querySelector('#fixed-compass-svg .svg-compass');
-      if (!compass) return;
-
-      if (styleName === 'sea-chart') {
-        compass.setAttribute('stroke', 'rgba(186, 230, 253, 0.82)');
-        compass.setAttribute('fill', 'rgba(125, 211, 252, 0.45)');
-      } else if (styleName === 'tactical-grid') {
-        compass.setAttribute('stroke', 'rgba(196, 181, 253, 0.82)');
-        compass.setAttribute('fill', 'rgba(167, 139, 250, 0.45)');
-      } else {
-        compass.setAttribute('stroke', 'rgba(82, 50, 18, 0.78)');
-        compass.setAttribute('fill', 'rgba(82, 50, 18, 0.45)');
-      }
-    }
-
     function renderMapPins() {
       const s = getCurrentSeries();
       const wrapper = document.getElementById('map-wrapper');
@@ -3307,12 +3552,12 @@
       const artToggle = document.getElementById('toggle-base-art');
 
       const mapStyle = s.map.style || 'shan-hai-map';
+      const terrainSeed = s.map.terrainSeed || 202612;
+      const showGrid = s.map.showBaseArt !== false;
+
       styleSel.value = mapStyle;
       noteToggle.checked = s.map.showNotes !== false;
-      artToggle.checked = s.map.showBaseArt !== false;
-
-      wrapper.className = `map-canvas-wrapper style-${mapStyle}`;
-      styleCompassForPreset(mapStyle);
+      artToggle.checked = showGrid;
 
       if (s.map.imageUrl) {
         img.src = s.map.imageUrl;
@@ -3321,7 +3566,8 @@
       } else {
         img.src = '';
         img.style.display = 'none';
-        baseSvg.style.display = (s.map.showBaseArt !== false) ? 'block' : 'none';
+        baseSvg.style.display = 'block';
+        renderProceduralTerrainSvg(mapStyle, terrainSeed, showGrid);
       }
 
       renderMapBlocks();
@@ -3395,13 +3641,8 @@
 
     function changeMapStyle(styleName) {
       const s = getCurrentSeries();
+      s.map.style = styleName;
       s.map.imageUrl = '';
-      if (styleName === 'shan-hai-map') {
-        s.map = buildShanHaiPresetMap();
-        showNotice('已套用「山海地地圖」預設模板');
-      } else {
-        s.map.style = styleName;
-      }
       saveState();
       renderMap();
     }
