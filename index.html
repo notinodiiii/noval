@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人小說創作空間</title>
+  <style>
+    :root {
+      --bg-main: #18181b;
+      --bg-sidebar: #202024;
+      --bg-card: #27272a;
+      --text-main: #e4e4e7;
+      --text-muted: #a1a1aa;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --border: #3f3f46;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 左側邊欄：章節目錄與設定集 */
+    .sidebar {
+      width: 280px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    .app-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-main);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .list-container {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .list-item {
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+    }
+
+    .list-item:hover {
+      border-color: var(--border);
+    }
+
+    .list-item.active {
+      border-color: var(--accent);
+      background: rgba(139, 92, 246, 0.15);
+    }
+
+    .list-item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 2px 6px;
+    }
+
+    .del-btn:hover {
+      color: var(--danger);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .backup-actions {
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+    }
+
+    /* 主編輯區 */
+    .editor-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 40px;
+      max-width: 960px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 16px;
+    }
+
+    .title-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 8px 0;
+      outline: none;
+    }
+
+    .title-input:focus {
+      border-bottom-color: var(--accent);
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .content-textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.08rem;
+      line-height: 1.85;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+    }
+
+    /* 手機版適配 */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: 38vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .editor-area {
+        padding: 16px;
+        height: 62vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="app-title">
+      <span>✍️ 創作工作台</span>
+      <span id="save-status" style="font-size: 0.75rem; color: #4ade80;">已自動儲存</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('chapters')">📖 章節正文</button>
+      <button class="tab-btn" onclick="switchTab('lore')">🗂️ 角色與設定</button>
+    </div>
+
+    <button class="btn-primary" onclick="addItem()">+ 新增項目</button>
+
+    <div class="list-container" id="item-list"></div>
+
+    <div class="backup-actions">
+      <button class="btn-secondary" onclick="exportTxt()">匯出 TXT</button>
+      <button class="btn-secondary" onclick="exportJson()">備份資料</button>
+      <button class="btn-secondary" onclick="document.getElementById('import-file').click()">還原</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJson(event)" />
+    </div>
+  </aside>
+
+  <main class="editor-area">
+    <div class="editor-header">
+      <input type="text" id="doc-title" class="title-input" placeholder="輸入標題..." oninput="updateCurrentDoc()" />
+      <div class="stats" id="word-count">字數：0</div>
+    </div>
+    <textarea id="doc-content" class="content-textarea" placeholder="喺度開始寫你嘅故事或者人物設定..." oninput="updateCurrentDoc()"></textarea>
+  </main>
+
+  <script>
+    // 預設資料結構
+    let appData = JSON.parse(localStorage.getItem('novel_studio_data')) || {
+      chapters: [
+        { id: 'c1', title: '第一章：初遇', content: '喺呢度開始寫你嘅正文內容...' }
+      ],
+      lore: [
+        { id: 'l1', title: '主角設定表', content: '姓名：\n性格：\n核心動機：\n背景故事：' },
+        { id: 'l2', title: '世界觀與時間線', content: '重要地點：\n關鍵事件
