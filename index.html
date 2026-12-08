@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全功能世界觀小說創作台 v4</title>
+  <title>全功能世界觀小說創作台 v5</title>
   <style>
     :root {
       --bg-main: #121215;
@@ -17,9 +17,37 @@
       --border: #32323c;
       --danger: #ef4444;
       --success: #10b981;
+      --scroll-thumb: rgba(139, 92, 246, 0.35);
+      --scroll-thumb-hover: rgba(167, 139, 250, 0.65);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 999px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--scroll-thumb-hover);
+    }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -30,9 +58,9 @@
       overflow: hidden;
     }
 
-    /* 左側導航欄：整體可滑動 */
+    /* 左側導航欄 */
     .sidebar {
-      width: 305px;
+      width: 308px;
       height: 100vh;
       overflow-y: auto;
       background: var(--bg-sidebar);
@@ -187,14 +215,17 @@
       align-items: center;
       font-size: 0.86rem;
       font-weight: 700;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
     }
 
+    /* 每本書最多顯示 5 章高度，超過喺書內滑動 */
     .chapter-list {
       display: flex;
       flex-direction: column;
       padding: 4px;
       gap: 2px;
+      max-height: 170px;
+      overflow-y: auto;
     }
 
     .list-item {
@@ -206,11 +237,12 @@
       align-items: center;
       font-size: 0.85rem;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .list-item:hover { background: var(--bg-hover); color: #fff; }
     .list-item.active {
-      background: rgba(139, 92, 246, 0.22);
+      background: rgba(139, 92, 246, 0.24);
       color: #fff;
       font-weight: 600;
     }
@@ -629,13 +661,13 @@
       font-size: 0.72rem;
     }
 
-    /* 5. 世界地圖標記 */
+    /* 5. 世界地圖標記 + Block 拼砌 + 游標焦點縮放 + 拖曳平移 */
     .map-view {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 16px 22px;
-      gap: 10px;
+      padding: 14px 20px;
+      gap: 8px;
       overflow: hidden;
     }
 
@@ -645,78 +677,82 @@
       align-items: center;
       flex-wrap: wrap;
       background: var(--bg-card);
-      padding: 9px 12px;
+      padding: 8px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
 
-    .pin-creator-bar {
+    .map-subbar {
       display: flex;
       gap: 8px;
       align-items: center;
       flex-wrap: wrap;
-      background: rgba(139, 92, 246, 0.08);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      padding: 8px 12px;
+      background: rgba(26, 26, 31, 0.9);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
       border-radius: 9px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .map-stage {
       flex: 1;
-      background: #0e0e12;
+      background: #0b0b0e;
       border: 1px solid var(--border);
       border-radius: 10px;
       position: relative;
-      overflow: auto;
-      padding: 20px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
     }
 
-    .map-zoom-box {
-      width: 960px;
-      height: 560px;
+    .map-stage.panning {
+      cursor: grabbing;
+    }
+
+    .map-transform-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
       transform-origin: 0 0;
     }
 
     .map-canvas-wrapper {
       position: relative;
-      width: 960px;
-      height: 560px;
+      width: 1040px;
+      height: 620px;
       overflow: hidden;
       border-radius: 8px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
-      cursor: crosshair;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.65);
     }
 
-    /* 四款預設底圖模組風格 */
-    .preset-parchment {
+    /* 四款原創奇幻／世界觀底圖氣質（非直抄） */
+    .map-canvas-wrapper.style-antique-atlas {
       background:
-        radial-gradient(circle at 25% 30%, rgba(180, 140, 85, 0.28), transparent 50%),
-        radial-gradient(circle at 75% 70%, rgba(120, 85, 45, 0.25), transparent 55%),
-        linear-gradient(135deg, #dcc69e 0%, #c8ad7e 55%, #b59563 100%);
+        radial-gradient(circle at 22% 28%, rgba(168, 122, 62, 0.34), transparent 52%),
+        radial-gradient(circle at 78% 72%, rgba(112, 72, 34, 0.32), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(90, 58, 25, 0.03) 0px, rgba(90, 58, 25, 0.03) 2px, transparent 2px, transparent 6px),
+        linear-gradient(135deg, #dec69a 0%, #c9ab77 52%, #b28f58 100%);
     }
 
-    .preset-starfield {
+    .map-canvas-wrapper.style-sea-chart {
       background:
-        radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.25), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.2), transparent 50%),
-        radial-gradient(#ffffff 1px, transparent 1px),
-        linear-gradient(180deg, #090d1b 0%, #111830 100%);
-      background-size: 100% 100%, 100% 100%, 48px 48px, 100% 100%;
+        radial-gradient(circle at 30% 35%, rgba(56, 189, 248, 0.16), transparent 55%),
+        radial-gradient(circle at 72% 68%, rgba(139, 92, 246, 0.16), transparent 55%),
+        linear-gradient(160deg, #102033 0%, #172a42 55%, #0d1826 100%);
     }
 
-    .preset-ink {
+    .map-canvas-wrapper.style-jade-realm {
       background:
-        radial-gradient(ellipse at 30% 65%, rgba(45, 74, 62, 0.22), transparent 55%),
-        radial-gradient(ellipse at 75% 35%, rgba(90, 105, 95, 0.18), transparent 50%),
-        linear-gradient(160deg, #e7e2d8 0%, #d4cec2 100%);
+        radial-gradient(ellipse at 28% 60%, rgba(52, 110, 88, 0.24), transparent 58%),
+        radial-gradient(ellipse at 76% 32%, rgba(120, 130, 95, 0.2), transparent 52%),
+        linear-gradient(155deg, #e7e1d3 0%, #d5cebe 60%, #c4bba8 100%);
     }
 
-    .preset-grid {
+    .map-canvas-wrapper.style-tactical-grid {
       background:
-        linear-gradient(to right, rgba(99, 102, 241, 0.16) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(99, 102, 241, 0.16) 1px, transparent 1px),
-        linear-gradient(180deg, #161b26 0%, #10141d 100%);
+        linear-gradient(to right, rgba(139, 92, 246, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.18) 1px, transparent 1px),
+        linear-gradient(180deg, #151722 0%, #0f111a 100%);
       background-size: 40px 40px, 40px 40px, 100% 100%;
     }
 
@@ -734,7 +770,80 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      user-select: none;
+      pointer-events: none;
+    }
+
+    /* 地圖自由拼砌 Block */
+    .map-blocks-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .map-block {
+      position: absolute;
+      pointer-events: auto;
+      cursor: move;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: box-shadow 0.12s;
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+    }
+
+    .map-block:hover {
+      box-shadow: 0 0 0 2px #facc15;
+      z-index: 4;
+    }
+
+    .map-block-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(18, 18, 21, 0.72);
+      color: #fff;
+      margin-top: 3px;
+      pointer-events: none;
+    }
+
+    .map-block-controls {
+      position: absolute;
+      top: -22px;
+      right: 0;
+      display: none;
+      gap: 3px;
+      background: rgba(24, 24, 29, 0.95);
+      padding: 2px 4px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .map-block:hover .map-block-controls {
+      display: flex;
+    }
+
+    .blk-mini-btn {
+      background: transparent;
+      border: none;
+      color: #e4e4e7;
+      font-size: 0.72rem;
+      cursor: pointer;
+      padding: 0 4px;
+      font-weight: 700;
+    }
+    .blk-mini-btn:hover { color: #facc15; }
+    .blk-mini-btn.del:hover { color: var(--danger); }
+
+    /* 地圖旗幟地標 */
+    .map-pins-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
       pointer-events: none;
     }
 
@@ -743,8 +852,8 @@
       transform: translate(-50%, -100%);
       cursor: pointer;
       text-align: center;
-      z-index: 5;
       max-width: 210px;
+      pointer-events: auto;
     }
 
     .pin-icon-badge {
@@ -787,7 +896,7 @@
 
     .pin-note {
       margin-top: 3px;
-      background: rgba(24, 24, 29, 0.9);
+      background: rgba(24, 24, 29, 0.92);
       color: #e4e4e7;
       padding: 3px 7px;
       border-radius: 5px;
@@ -868,7 +977,7 @@
     </div>
 
     <div class="sidebar-section-header">
-      <span>系列書目與章節（可向下滑動）</span>
+      <span>系列書目（每書限5章高·可書內滑動）</span>
       <button class="btn-small-accent" onclick="createBook()">＋ 新書</button>
     </div>
 
@@ -907,11 +1016,10 @@
           <button class="btn-small-accent" style="padding: 8px 14px; font-size: 0.88rem;" onclick="openCharModal()">＋ 新增角色卡</button>
         </div>
 
-        <!-- 陣營／組織管理列 -->
         <div class="factions-bar">
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
             <strong style="font-size:0.85rem; color:#c4b5fd;">🏷️ 陣營／組織統色設定：</strong>
-            <input type="text" id="new-faction-name" placeholder="新增陣營／組織名稱（如：天劍宗）" style="width:210px; font-size:0.82rem;" />
+            <input type="text" id="new-faction-name" placeholder="新增陣營／組織名稱" style="width:210px; font-size:0.82rem;" />
             <input type="color" id="new-faction-color" value="#6366f1" style="width:42px; height:30px; background:none; border:none; cursor:pointer;" />
             <button class="btn-small-accent" onclick="addFaction()">＋ 新增陣營</button>
           </div>
@@ -988,21 +1096,22 @@
       </div>
     </section>
 
-    <!-- 5. 世界地圖標記 -->
+    <!-- 5. 世界地圖標記 + Block 建構 + 游標縮放 + 拖曳平移 -->
     <section id="view-map" class="view-panel">
       <div class="map-view">
+        <!-- 第一列：地圖氣質與縮放 -->
         <div class="map-toolbar">
-          <span style="font-size: 0.84rem; font-weight: 700;">底圖風格：</span>
-          <select id="map-preset-select" style="font-size: 0.82rem;" onchange="changeMapPreset(this.value)">
-            <option value="parchment">古卷羊皮紙（奇幻世界地圖）</option>
-            <option value="starfield">暗夜星域（星際／秘境世界）</option>
-            <option value="ink">青綠山水（仙俠／江湖世界）</option>
-            <option value="grid">戰術方格（現代／都市／副本）</option>
+          <span style="font-size: 0.82rem; font-weight: 700;">原創地圖氣質：</span>
+          <select id="map-style-select" style="font-size: 0.8rem;" onchange="changeMapStyle(this.value)">
+            <option value="antique-atlas">古卷星盤羊皮紙</option>
+            <option value="sea-chart">深海航線海圖</option>
+            <option value="jade-realm">青墨群山卷軸</option>
+            <option value="tactical-grid">玄墨秘境方格</option>
           </select>
 
-          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.8rem; cursor:pointer;">
-            <input type="checkbox" id="toggle-world-outline" onchange="toggleWorldOutline(this.checked)" />
-            顯示預設世界輪廓
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
+            <input type="checkbox" id="toggle-base-art" onchange="toggleBaseArt(this.checked)" />
+            底圖羅盤與海岸線
           </label>
 
           <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
@@ -1010,71 +1119,93 @@
           <button class="icon-btn" onclick="setMapUrl()">🔗 貼網址</button>
           <button class="icon-btn" onclick="clearCustomMapImage()">↺ 用預設底圖</button>
 
-          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.8rem; cursor:pointer; margin-left:4px;">
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
             <input type="checkbox" id="toggle-pin-notes" onchange="togglePinNotes(this.checked)" />
             顯示地標備註
           </label>
 
           <div class="zoom-controls" style="margin-left:auto;">
-            <button class="zoom-btn" title="縮小" onclick="changeMapZoom(-0.15)">－</button>
+            <button class="zoom-btn" title="縮小" onclick="zoomMapAtCenter(0.85)">－</button>
             <span class="zoom-label" id="map-zoom-label">100%</span>
-            <button class="zoom-btn" title="放大" onclick="changeMapZoom(0.15)">＋</button>
-            <button class="zoom-btn" title="重設100%" onclick="setMapZoom(1)">↺</button>
+            <button class="zoom-btn" title="放大" onclick="zoomMapAtCenter(1.18)">＋</button>
+            <button class="zoom-btn" title="重設視角" onclick="resetMapView()">↺</button>
           </div>
         </div>
 
-        <!-- 新插旗預設設定列 -->
-        <div class="pin-creator-bar">
-          <strong>🚩 新插旗設定：</strong>
-          <span>旗幟圖案：</span>
-          <select id="new-pin-icon" style="font-size:0.82rem;">
+        <!-- 第二列：自由拼砌 Block 工具列 + 旗幟設定 -->
+        <div class="map-subbar">
+          <strong>🧩 加 Block 建構地圖：</strong>
+          <select id="new-block-type" style="font-size:0.8rem;">
+            <option value="continent">🏝️ 大陸板塊</option>
+            <option value="archipelago">🪨 群島礁石</option>
+            <option value="mountains">⛰️ 山脈稜線</option>
+            <option value="forest">🌲 密林樹海</option>
+            <option value="compass">🧭 羅盤星徽</option>
+            <option value="whirlpool">🌀 海流漩渦</option>
+            <option value="scroll-banner">📜 疆域橫幅</option>
+          </select>
+          <input type="text" id="new-block-label" placeholder="Block 名稱（如：北境山脈）" style="width:150px; font-size:0.8rem;" />
+          <button class="btn-small-accent" onclick="addMapBlock()">＋ 加入 Block</button>
+
+          <span style="color:var(--border);">|</span>
+
+          <strong>🚩 插旗模式：</strong>
+          <select id="new-pin-icon" style="font-size:0.8rem;">
             <option value="🚩">🚩 紅旗</option>
             <option value="🏴">🏴 黑旗</option>
-            <option value="⚔️">⚔️ 戰場／軍事</option>
-            <option value="🏰">🏰 城邦／據點</option>
-            <option value="🔮">🔮 秘境／遺蹟</option>
-            <option value="📍">📍 座標點</option>
-            <option value="⭐">⭐ 關鍵地標</option>
-            <option value="🔥">🔥 危險／衝突區</option>
+            <option value="⚔️">⚔️ 戰場</option>
+            <option value="🏰">🏰 城邦</option>
+            <option value="🔮">🔮 秘境</option>
+            <option value="📍">📍 座標</option>
+            <option value="⭐">⭐ 重鎮</option>
+            <option value="🔥">🔥 險地</option>
           </select>
-
-          <span>陣營／組織：</span>
-          <select id="new-pin-faction" style="font-size:0.82rem;" onchange="onPinFactionSelectChange()"></select>
-
-          <span>旗幟顏色：</span>
-          <input type="color" id="new-pin-color" value="#ef4444" style="width:38px; height:28px; background:none; border:none; cursor:pointer;" />
-
-          <span style="color:var(--text-muted);">（之後直接喺地圖撳任何位置插旗）</span>
+          <select id="new-pin-faction" style="font-size:0.8rem;" onchange="onPinFactionSelectChange()"></select>
+          <input type="color" id="new-pin-color" value="#ef4444" style="width:34px; height:26px; background:none; border:none; cursor:pointer;" />
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; cursor:pointer;">
+            <input type="checkbox" id="toggle-pin-mode" checked />
+            撳底圖插旗
+          </label>
         </div>
 
-        <div class="map-stage" id="map-stage" onwheel="onMapWheel(event)">
-          <div class="map-zoom-box" id="map-zoom-box">
-            <div class="map-canvas-wrapper preset-parchment" id="map-wrapper" onclick="onMapClick(event)">
+        <div style="font-size: 0.74rem; color: var(--text-muted);">
+          💡 滾輪以滑鼠游標為中心縮放 · 放大後拖曳空白位平移 · 拖曳 Block 排位或用 `+ / - / ✕` 調整 · 撳旗幟可改備註或輸入「刪除」移除。
+        </div>
+
+        <div class="map-stage" id="map-stage" onwheel="onMapWheelFocus(event)" onmousedown="onMapStageMouseDown(event)">
+          <div class="map-transform-layer" id="map-transform-layer">
+            <div class="map-canvas-wrapper style-antique-atlas" id="map-wrapper" onclick="onMapCanvasClick(event)">
               <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
-              <!-- 內建 SVG 世界輪廓底圖（配合四款風格自動變色） -->
-              <svg id="world-svg-outline" class="world-svg-overlay" viewBox="0 0 960 560" preserveAspectRatio="none">
-                <g fill="none" stroke-width="1" stroke-dasharray="4 4" opacity="0.28" class="map-grid-lines">
-                  <line x1="0" y1="140" x2="960" y2="140" />
-                  <line x1="0" y1="280" x2="960" y2="280" />
-                  <line x1="0" y1="420" x2="960" y2="420" />
-                  <line x1="240" y1="0" x2="240" y2="560" />
-                  <line x1="480" y1="0" x2="480" y2="560" />
-                  <line x1="720" y1="0" x2="720" y2="560" />
+
+              <!-- 原創向量地圖底圖（羅盤星徽 + 經緯圈 + 原創海岸線輪廓，非直抄） -->
+              <svg id="base-world-svg" class="world-svg-overlay" viewBox="0 0 1040 620" preserveAspectRatio="none">
+                <g fill="none" stroke-width="1" stroke-dasharray="5 5" opacity="0.25" class="svg-grid">
+                  <circle cx="520" cy="310" r="130" />
+                  <circle cx="520" cy="310" r="240" />
+                  <line x1="0" y1="310" x2="1040" y2="310" />
+                  <line x1="520" y1="0" x2="520" y2="620" />
+                  <line x1="120" y1="0" x2="920" y2="620" />
+                  <line x1="920" y1="0" x2="120" y2="620" />
                 </g>
-                <g stroke-width="2" stroke-linejoin="round" class="map-continents">
-                  <!-- 北方群島／大陸 -->
-                  <path d="M90,115 Q165,65 265,88 Q335,105 315,165 Q255,210 175,195 Q105,175 90,115 Z" />
-                  <!-- 中央主大陸 -->
-                  <path d="M365,120 Q475,75 595,110 Q665,150 635,235 Q585,295 495,285 Q415,270 375,205 Z" />
-                  <!-- 東方列島 -->
-                  <path d="M715,145 Q785,125 835,168 Q855,220 805,258 Q745,250 722,195 Z" />
-                  <!-- 南方大陸 -->
-                  <path d="M210,335 Q330,305 435,355 Q465,425 405,485 Q295,510 220,455 Q185,395 210,335 Z" />
-                  <!-- 東南群島 -->
-                  <path d="M565,360 Q665,340 745,385 Q770,445 710,485 Q620,490 570,435 Z" />
+                <g stroke-width="2" stroke-linejoin="round" class="svg-land">
+                  <path d="M135,145 C210,95 320,115 355,175 C380,220 315,275 230,260 C155,245 105,195 135,145 Z" />
+                  <path d="M445,120 C560,85 695,125 725,205 C748,268 675,335 575,320 C485,305 410,210 445,120 Z" />
+                  <path d="M775,270 C845,250 915,295 905,365 C895,425 815,435 770,385 C740,350 730,285 775,270 Z" />
+                  <path d="M265,375 C375,345 485,395 495,475 C502,535 415,568 320,545 C240,525 215,430 265,375 Z" />
+                </g>
+                <!-- 裝飾性方位星徽 -->
+                <g transform="translate(115, 505)" class="svg-compass" opacity="0.7">
+                  <circle cx="0" cy="0" r="34" fill="none" stroke-width="1.5" />
+                  <polygon points="0,-32 7,-7 32,0 7,7 0,32 -7,7 -32,0 -7,-7" />
+                  <circle cx="0" cy="0" r="5" />
                 </g>
               </svg>
-              <div id="map-pins-layer"></div>
+
+              <!-- 自由拼砌 Block 層 -->
+              <div class="map-blocks-layer" id="map-blocks-layer"></div>
+
+              <!-- 地標旗幟層 -->
+              <div class="map-pins-layer" id="map-pins-layer"></div>
             </div>
           </div>
         </div>
@@ -1107,7 +1238,6 @@
         </div>
       </div>
 
-      <!-- 角色頭像圖片 -->
       <div style="background:var(--bg-card); padding:10px; border-radius:8px; border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <label style="font-size:0.8rem; color:#c4b5fd; font-weight:700;">🖼️ 角色頭像圖片（可選）</label>
@@ -1116,7 +1246,7 @@
         <div style="display:flex; gap:8px; align-items:center;">
           <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
           <button type="button" class="icon-btn" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
-          <input type="text" id="char-avatar-url" placeholder="或貼上圖片網址 / DataURL..." style="flex:1; font-size:0.8rem;" oninput="syncAvatarPreviewFromInput()" />
+          <input type="text" id="char-avatar-url" placeholder="或貼上圖片網址 / DataURL..." style="flex:1; font-size:0.8rem;" />
         </div>
       </div>
 
@@ -1194,22 +1324,37 @@
             { id: 't1', date: '歷元 101 年', bookId: 'b_default', title: '邊境異變', desc: '兩位角色首次交鋒並捲入事件。' }
           ],
           map: {
-            preset: 'parchment',
-            showOutline: true,
+            style: 'antique-atlas',
+            showBaseArt: true,
             imageUrl: '',
             showNotes: true,
+            blocks: [
+              { id: 'blk1', type: 'mountains', label: '霜脊山脈', x: 52, y: 20, scale: 1 },
+              { id: 'blk2', type: 'forest', label: '幽翠林海', x: 30, y: 62, scale: 1 }
+            ],
             pins: [
               { id: 'p1', x: 24, y: 28, icon: '🏰', factionId: 'f_dawn', color: '#f59e0b', name: '晨曦聖城', desc: '教團總部與信仰中心' },
-              { id: 'p2', x: 56, y: 36, icon: '🏴', factionId: 'f_shadow', color: '#ec4899', name: '夜幕港', desc: '暗影交易與情報交匯處' }
+              { id: 'p2', x: 58, y: 35, icon: '🏴', factionId: 'f_shadow', color: '#ec4899', name: '夜幕港', desc: '暗影交易與情報交匯處' }
             ]
           }
         }
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem('world_novel_studio_v4')) || defaultData;
+    let state = JSON.parse(localStorage.getItem('world_novel_studio_v5')) || defaultData;
     let graphZoom = 1;
-    let mapZoom = 1;
+
+    // 地圖縮放與平移狀態
+    let mapScale = 1;
+    let mapPanX = 20;
+    let mapPanY = 16;
+    let isPanningMap = false;
+    let panStartMouseX = 0;
+    let panStartMouseY = 0;
+    let panStartX = 0;
+    let panStartY = 0;
+    let draggedBlock = null;
+    let blockDragMoved = false;
 
     function getCurrentSeries() {
       return state.series.find(s => s.id === state.activeSeriesId) || state.series[0];
@@ -1233,13 +1378,12 @@
     }
 
     function saveState() {
-      localStorage.setItem('world_novel_studio_v4', JSON.stringify(state));
+      localStorage.setItem('world_novel_studio_v5', JSON.stringify(state));
       const badge = document.getElementById('save-badge');
       badge.textContent = '已自動儲存';
       badge.style.color = '#10b981';
     }
 
-    // --- 視圖切換 ---
     function switchView(viewName) {
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === viewName);
@@ -1295,7 +1439,7 @@
         characters: [],
         relations: [],
         timeline: [],
-        map: { preset: 'parchment', showOutline: true, imageUrl: '', showNotes: true, pins: [] }
+        map: { style: 'antique-atlas', showBaseArt: true, imageUrl: '', showNotes: true, blocks: [], pins: [] }
       };
       state.series.push(newS);
       switchSeries(newS.id);
@@ -1319,7 +1463,7 @@
       switchSeries(state.series[0].id);
     }
 
-    // --- 書籍與章節目錄 ---
+    // --- 書籍與章節目錄（每書限5章高 + 書內滑動） ---
     function renderBooksTree() {
       const container = document.getElementById('books-tree');
       container.innerHTML = '';
@@ -1332,7 +1476,7 @@
         const header = document.createElement('div');
         header.className = 'book-header';
         header.innerHTML = `
-          <span style="cursor:pointer;" onclick="renameBook('${book.id}')" title="撳一下改書名">📘 ${escapeHtml(book.title)}</span>
+          <span style="cursor:pointer;" onclick="renameBook('${book.id}')" title="撳一下改書名">📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</span>
           <div>
             <button class="del-mini" title="新增章節" onclick="createChapter('${book.id}')">＋章</button>
             <button class="del-mini" title="刪除書本" onclick="deleteBook('${book.id}')">✕</button>
@@ -1465,7 +1609,7 @@
       document.getElementById('word-count').textContent = `字數：${txt.length}`;
     }
 
-    // --- 陣營／組織管理 & 角色卡 ---
+    // --- 陣營／組織與角色卡 ---
     function renderFactionsBar() {
       const s = getCurrentSeries();
       if (!s.factions) s.factions = [{ id: 'f_none', name: '無所屬／自由人', color: '#8b5cf6' }];
@@ -1478,7 +1622,7 @@
         pill.innerHTML = `
           <span class="faction-swatch" style="background:${f.color}"></span>
           <span>${escapeHtml(f.name)}</span>
-          <input type="color" value="${f.color}" title="修改陣營代表色（自動同步所有成員）" style="width:22px; height:22px; border:none; background:none; cursor:pointer;" onchange="updateFactionColor('${f.id}', this.value)" />
+          <input type="color" value="${f.color}" title="修改陣營代表色" style="width:22px; height:22px; border:none; background:none; cursor:pointer;" onchange="updateFactionColor('${f.id}', this.value)" />
           ${f.id !== 'f_none' ? `<button class="del-mini" title="刪除陣營" onclick="deleteFaction('${f.id}')">✕</button>` : ''}
         `;
         list.appendChild(pill);
@@ -1502,7 +1646,6 @@
       const f = s.factions.find(item => item.id === factionId);
       if (!f) return;
       f.color = newColor;
-      // 同步更新同陣營角色與地圖地標顏色
       s.characters.forEach(c => {
         if (c.factionId === factionId) c.color = newColor;
       });
@@ -1593,16 +1736,14 @@
     function onCharFactionChange() {
       const fid = document.getElementById('char-faction').value;
       const f = getFactionById(fid);
-      if (f) {
-        document.getElementById('char-color').value = f.color;
-      }
+      if (f) document.getElementById('char-color').value = f.color;
     }
 
     function uploadCharAvatar(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = (evt) => {
         document.getElementById('char-avatar-url').value = evt.target.result;
       };
       reader.readAsDataURL(file);
@@ -1612,8 +1753,6 @@
       document.getElementById('char-avatar-url').value = '';
       document.getElementById('char-avatar-file').value = '';
     }
-
-    function syncAvatarPreviewFromInput() {}
 
     function addDynamicFieldRow(label = '', value = '') {
       const container = document.getElementById('dynamic-fields-container');
@@ -1696,12 +1835,7 @@
         const angle = s.characters.length * 1.15;
         const x = Math.round(440 + Math.cos(angle) * 160);
         const y = Math.round(320 + Math.sin(angle) * 140);
-        s.characters.push({
-          id: 'ch_' + Date.now(),
-          ...payload,
-          x,
-          y
-        });
+        s.characters.push({ id: 'ch_' + Date.now(), ...payload, x, y });
       }
 
       saveState();
@@ -1721,7 +1855,7 @@
       renderRelationGraph();
     }
 
-    // --- 人物關係圖（標籤放線上下方 + 多重關係上下錯開 + 縮放） ---
+    // --- 人物關係圖 ---
     let draggingNode = null;
 
     function applyGraphZoom() {
@@ -1774,7 +1908,6 @@
       if (prevFrom) fromSel.value = prevFrom;
       if (prevTo) toSel.value = prevTo;
 
-      // 將同一對角色之間嘅關係分組
       const pairGroups = {};
       s.relations.forEach(rel => {
         const key = [rel.from, rel.to].sort().join('__');
@@ -1792,11 +1925,9 @@
           const dx = c2.x - c1.x;
           const dy = c2.y - c1.y;
           const len = Math.hypot(dx, dy) || 1;
-          // 單位法向量（垂直於連線方向）
           const nx = -dy / len;
           const ny = dx / len;
 
-          // 多條關係上下錯開（偶數/奇數上下分布）
           const offsetIndex = idx - (count - 1) / 2;
           const curveBend = offsetIndex * 36;
 
@@ -1815,11 +1946,8 @@
           }
           svg.appendChild(path);
 
-          // 關係文字放在線嘅上方或下方（唔喺箭嘴正中間）
-          const aboveOrBelow = (ny <= 0 ? -1 : 1);
-          const textDist = 20 + Math.abs(offsetIndex) * 8;
-          const labelX = midX + nx * textDist * (offsetIndex === 0 ? aboveOrBelow : Math.sign(offsetIndex || 1));
-          const labelY = midY - 18 + (idx % 2 === 1 ? 36 : 0);
+          const labelX = midX;
+          const labelY = midY + (idx % 2 === 0 ? -20 : 22) + (offsetIndex * 8);
 
           const dirSymbol = rel.dir === 'both' ? '↔' : '→';
           const textContent = `${dirSymbol} ${rel.label}`;
@@ -1853,8 +1981,7 @@
         });
       });
 
-      // 畫角色節點（支援頭像與陣營統色）
-      s.characters.forEach((c, i) => {
+      s.characters.forEach(c => {
         const effColor = getCharacterEffectiveColor(c);
         const clipId = `avatar-clip-${c.id}`;
 
@@ -1939,13 +2066,7 @@
       if (!label) return alert('請輸入關係名稱！');
 
       const s = getCurrentSeries();
-      s.relations.push({
-        id: 'rel_' + Date.now(),
-        from,
-        to,
-        dir,
-        label
-      });
+      s.relations.push({ id: 'rel_' + Date.now(), from, to, dir, label });
       document.getElementById('rel-label').value = '';
       saveState();
       renderRelationGraph();
@@ -2054,28 +2175,89 @@
       renderTimeline();
     }
 
-    // --- 世界地圖標記（預設世界輪廓 + 四款底圖風格 + 縮放 + 旗幟圖案/陣營/顏色） ---
-    function applyMapZoom() {
-      const box = document.getElementById('map-zoom-box');
-      box.style.transform = `scale(${mapZoom})`;
-      document.getElementById('map-zoom-label').textContent = `${Math.round(mapZoom * 100)}%`;
+    // --- 世界地圖：游標對準縮放 + 拖曳平移 + Block 拼砌 + 旗幟 ---
+    function applyMapTransform() {
+      const layer = document.getElementById('map-transform-layer');
+      layer.style.transform = `translate(${mapPanX}px, ${mapPanY}px) scale(${mapScale})`;
+      document.getElementById('map-zoom-label').textContent = `${Math.round(mapScale * 100)}%`;
     }
 
-    function setMapZoom(val) {
-      mapZoom = Math.min(2, Math.max(0.5, Number(val.toFixed(2))));
-      applyMapZoom();
+    function resetMapView() {
+      mapScale = 1;
+      mapPanX = 20;
+      mapPanY = 16;
+      applyMapTransform();
     }
 
-    function changeMapZoom(delta) {
-      setMapZoom(mapZoom + delta);
+    function zoomMapAtPoint(factor, clientX, clientY) {
+      const stage = document.getElementById('map-stage');
+      const rect = stage.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+
+      const nextScale = Math.min(3.5, Math.max(0.45, Number((mapScale * factor).toFixed(3))));
+      const ratio = nextScale / mapScale;
+
+      mapPanX = px - (px - mapPanX) * ratio;
+      mapPanY = py - (py - mapPanY) * ratio;
+      mapScale = nextScale;
+      applyMapTransform();
     }
 
-    function onMapWheel(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey) {
-        e.preventDefault();
-        setMapZoom(mapZoom + (e.deltaY < 0 ? 0.1 : -0.1));
+    function zoomMapAtCenter(factor) {
+      const stage = document.getElementById('map-stage');
+      const rect = stage.getBoundingClientRect();
+      zoomMapAtPoint(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function onMapWheelFocus(e) {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+      zoomMapAtPoint(factor, e.clientX, e.clientY);
+    }
+
+    function onMapStageMouseDown(e) {
+      // 只有喺地圖舞台或底圖空白位拖曳先平移
+      if (e.target.closest('.map-pin') || e.target.closest('.map-block')) return;
+      isPanningMap = true;
+      panStartMouseX = e.clientX;
+      panStartMouseY = e.clientY;
+      panStartX = mapPanX;
+      panStartY = mapPanY;
+      document.getElementById('map-stage').classList.add('panning');
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (isPanningMap) {
+        mapPanX = panStartX + (e.clientX - panStartMouseX);
+        mapPanY = panStartY + (e.clientY - panStartMouseY);
+        applyMapTransform();
       }
-    }
+
+      if (draggedBlock) {
+        const wrapper = document.getElementById('map-wrapper');
+        const rect = wrapper.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * 100;
+        const relY = ((e.clientY - rect.top) / rect.height) * 100;
+        if (Math.abs(relX - draggedBlock.x) > 0.3 || Math.abs(relY - draggedBlock.y) > 0.3) {
+          blockDragMoved = true;
+        }
+        draggedBlock.x = Math.max(0, Math.min(95, Number(relX.toFixed(1))));
+        draggedBlock.y = Math.max(0, Math.min(92, Number(relY.toFixed(1))));
+        renderMapBlocks();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isPanningMap) {
+        isPanningMap = false;
+        document.getElementById('map-stage').classList.remove('panning');
+      }
+      if (draggedBlock) {
+        draggedBlock = null;
+        saveState();
+      }
+    });
 
     function renderMapPinFactionOptions() {
       const s = getCurrentSeries();
@@ -2096,71 +2278,199 @@
     function onPinFactionSelectChange() {
       const fid = document.getElementById('new-pin-faction').value;
       const f = getFactionById(fid);
-      if (f) {
-        document.getElementById('new-pin-color').value = f.color;
+      if (f) document.getElementById('new-pin-color').value = f.color;
+    }
+
+    function getBlockVisual(type) {
+      switch (type) {
+        case 'continent':
+          return { symbol: '🏝️', bg: 'rgba(132, 169, 114, 0.36)', border: 'rgba(132, 169, 114, 0.75)', w: 150, h: 100 };
+        case 'archipelago':
+          return { symbol: '🪨·🪨', bg: 'rgba(148, 163, 184, 0.32)', border: 'rgba(148, 163, 184, 0.75)', w: 110, h: 76 };
+        case 'mountains':
+          return { symbol: '⛰️⛰️', bg: 'rgba(120, 113, 108, 0.38)', border: 'rgba(168, 162, 158, 0.8)', w: 146, h: 86 };
+        case 'forest':
+          return { symbol: '🌲🌲🌲', bg: 'rgba(22, 101, 52, 0.36)', border: 'rgba(74, 222, 128, 0.65)', w: 146, h: 86 };
+        case 'compass':
+          return { symbol: '🧭', bg: 'rgba(245, 158, 11, 0.22)', border: 'rgba(251, 191, 36, 0.8)', w: 86, h: 86 };
+        case 'whirlpool':
+          return { symbol: '🌀', bg: 'rgba(56, 189, 248, 0.22)', border: 'rgba(56, 189, 248, 0.75)', w: 92, h: 92 };
+        case 'scroll-banner':
+          return { symbol: '📜', bg: 'rgba(180, 130, 70, 0.34)', border: 'rgba(217, 167, 96, 0.85)', w: 156, h: 58 };
+        default:
+          return { symbol: '🧩', bg: 'rgba(139, 92, 246, 0.25)', border: 'rgba(167, 139, 250, 0.75)', w: 120, h: 80 };
       }
     }
 
-    function styleWorldSvgForPreset(preset) {
-      const svg = document.getElementById('world-svg-outline');
-      const continents = svg.querySelector('.map-continents');
-      const gridLines = svg.querySelector('.map-grid-lines');
+    function addMapBlock() {
+      const type = document.getElementById('new-block-type').value;
+      const customLabel = document.getElementById('new-block-label').value.trim();
+      const s = getCurrentSeries();
+      if (!s.map.blocks) s.map.blocks = [];
 
-      if (preset === 'parchment') {
-        continents.setAttribute('fill', 'rgba(110, 75, 35, 0.16)');
-        continents.setAttribute('stroke', 'rgba(82, 52, 20, 0.52)');
-        gridLines.setAttribute('stroke', 'rgba(90, 60, 25, 0.25)');
-      } else if (preset === 'starfield') {
-        continents.setAttribute('fill', 'rgba(99, 102, 241, 0.14)');
-        continents.setAttribute('stroke', 'rgba(167, 139, 250, 0.48)');
-        gridLines.setAttribute('stroke', 'rgba(129, 140, 248, 0.2)');
-      } else if (preset === 'ink') {
-        continents.setAttribute('fill', 'rgba(45, 85, 70, 0.15)');
-        continents.setAttribute('stroke', 'rgba(35, 65, 55, 0.45)');
-        gridLines.setAttribute('stroke', 'rgba(45, 75, 65, 0.2)');
+      const defaultLabels = {
+        continent: '新大陸',
+        archipelago: '群島',
+        mountains: '山脈',
+        forest: '林地',
+        compass: '方位',
+        whirlpool: '海渦',
+        'scroll-banner': '疆域'
+      };
+
+      s.map.blocks.push({
+        id: 'blk_' + Date.now(),
+        type,
+        label: customLabel || defaultLabels[type] || '地形塊',
+        x: 42 + (s.map.blocks.length % 4) * 5,
+        y: 38 + (s.map.blocks.length % 3) * 6,
+        scale: 1
+      });
+
+      document.getElementById('new-block-label').value = '';
+      saveState();
+      renderMapBlocks();
+    }
+
+    function renderMapBlocks() {
+      const s = getCurrentSeries();
+      const layer = document.getElementById('map-blocks-layer');
+      layer.innerHTML = '';
+
+      (s.map.blocks || []).forEach(blk => {
+        const vis = getBlockVisual(blk.type);
+        const sc = blk.scale || 1;
+        const el = document.createElement('div');
+        el.className = 'map-block';
+        el.style.left = blk.x + '%';
+        el.style.top = blk.y + '%';
+        el.style.width = (vis.w * sc) + 'px';
+        el.style.minHeight = (vis.h * sc) + 'px';
+        el.style.background = vis.bg;
+        el.style.borderColor = vis.border;
+        el.style.transform = 'translate(-50%, -50%)';
+
+        el.innerHTML = `
+          <div class="map-block-controls" onmousedown="event.stopPropagation()">
+            <button class="blk-mini-btn" title="縮小 Block" onclick="resizeBlock('${blk.id}', -0.15)">－</button>
+            <button class="blk-mini-btn" title="放大 Block" onclick="resizeBlock('${blk.id}', 0.15)">＋</button>
+            <button class="blk-mini-btn" title="改名" onclick="renameBlock('${blk.id}')">✎</button>
+            <button class="blk-mini-btn del" title="刪除 Block" onclick="deleteBlock('${blk.id}')">✕</button>
+          </div>
+          <div style="font-size:${Math.round(1.35 * sc)}rem; line-height:1.15; pointer-events:none;">${vis.symbol}</div>
+          <div class="map-block-label">${escapeHtml(blk.label)}</div>
+        `;
+
+        el.onmousedown = (e) => {
+          if (e.target.closest('.map-block-controls')) return;
+          e.stopPropagation();
+          draggedBlock = blk;
+          blockDragMoved = false;
+        };
+
+        layer.appendChild(el);
+      });
+    }
+
+    function resizeBlock(id, delta) {
+      const s = getCurrentSeries();
+      const blk = (s.map.blocks || []).find(b => b.id === id);
+      if (!blk) return;
+      blk.scale = Math.min(2.2, Math.max(0.5, Number(((blk.scale || 1) + delta).toFixed(2))));
+      saveState();
+      renderMapBlocks();
+    }
+
+    function renameBlock(id) {
+      const s = getCurrentSeries();
+      const blk = (s.map.blocks || []).find(b => b.id === id);
+      if (!blk) return;
+      const name = prompt('修改 Block 名稱：', blk.label);
+      if (name !== null && name.trim()) {
+        blk.label = name.trim();
+        saveState();
+        renderMapBlocks();
+      }
+    }
+
+    function deleteBlock(id) {
+      const s = getCurrentSeries();
+      s.map.blocks = (s.map.blocks || []).filter(b => b.id !== id);
+      saveState();
+      renderMapBlocks();
+    }
+
+    function styleBaseSvgForPreset(styleName) {
+      const svg = document.getElementById('base-world-svg');
+      const land = svg.querySelector('.svg-land');
+      const grid = svg.querySelector('.svg-grid');
+      const compass = svg.querySelector('.svg-compass');
+
+      if (styleName === 'antique-atlas') {
+        land.setAttribute('fill', 'rgba(110, 74, 34, 0.18)');
+        land.setAttribute('stroke', 'rgba(82, 50, 18, 0.55)');
+        grid.setAttribute('stroke', 'rgba(90, 58, 25, 0.3)');
+        compass.setAttribute('stroke', 'rgba(82, 50, 18, 0.75)');
+        compass.setAttribute('fill', 'rgba(82, 50, 18, 0.45)');
+      } else if (styleName === 'sea-chart') {
+        land.setAttribute('fill', 'rgba(103, 232, 249, 0.12)');
+        land.setAttribute('stroke', 'rgba(125, 211, 252, 0.52)');
+        grid.setAttribute('stroke', 'rgba(125, 211, 252, 0.25)');
+        compass.setAttribute('stroke', 'rgba(186, 230, 253, 0.75)');
+        compass.setAttribute('fill', 'rgba(125, 211, 252, 0.45)');
+      } else if (styleName === 'jade-realm') {
+        land.setAttribute('fill', 'rgba(47, 94, 77, 0.16)');
+        land.setAttribute('stroke', 'rgba(34, 70, 57, 0.48)');
+        grid.setAttribute('stroke', 'rgba(47, 94, 77, 0.22)');
+        compass.setAttribute('stroke', 'rgba(34, 70, 57, 0.65)');
+        compass.setAttribute('fill', 'rgba(47, 94, 77, 0.4)');
       } else {
-        continents.setAttribute('fill', 'rgba(56, 189, 248, 0.12)');
-        continents.setAttribute('stroke', 'rgba(56, 189, 248, 0.5)');
-        gridLines.setAttribute('stroke', 'rgba(99, 102, 241, 0.28)');
+        land.setAttribute('fill', 'rgba(139, 92, 246, 0.12)');
+        land.setAttribute('stroke', 'rgba(167, 139, 250, 0.5)');
+        grid.setAttribute('stroke', 'rgba(139, 92, 246, 0.25)');
+        compass.setAttribute('stroke', 'rgba(196, 181, 253, 0.75)');
+        compass.setAttribute('fill', 'rgba(167, 139, 250, 0.45)');
       }
     }
 
     function renderMap() {
-      applyMapZoom();
+      applyMapTransform();
       renderMapPinFactionOptions();
 
       const s = getCurrentSeries();
-      if (!s.map) s.map = { preset: 'parchment', showOutline: true, imageUrl: '', showNotes: true, pins: [] };
+      if (!s.map) s.map = { style: 'antique-atlas', showBaseArt: true, imageUrl: '', showNotes: true, blocks: [], pins: [] };
 
       const wrapper = document.getElementById('map-wrapper');
       const img = document.getElementById('map-img');
-      const svgOutline = document.getElementById('world-svg-outline');
-      const presetSel = document.getElementById('map-preset-select');
+      const baseSvg = document.getElementById('base-world-svg');
+      const styleSel = document.getElementById('map-style-select');
       const noteToggle = document.getElementById('toggle-pin-notes');
-      const outlineToggle = document.getElementById('toggle-world-outline');
+      const artToggle = document.getElementById('toggle-base-art');
 
-      const preset = s.map.preset || 'parchment';
-      presetSel.value = preset;
+      const mapStyle = s.map.style || 'antique-atlas';
+      styleSel.value = mapStyle;
       noteToggle.checked = s.map.showNotes !== false;
-      outlineToggle.checked = s.map.showOutline !== false;
+      artToggle.checked = s.map.showBaseArt !== false;
 
-      wrapper.className = `map-canvas-wrapper preset-${preset}`;
-      styleWorldSvgForPreset(preset);
+      wrapper.className = `map-canvas-wrapper style-${mapStyle}`;
+      styleBaseSvgForPreset(mapStyle);
 
       if (s.map.imageUrl) {
         img.src = s.map.imageUrl;
         img.style.display = 'block';
-        svgOutline.style.display = 'none';
+        baseSvg.style.display = 'none';
       } else {
         img.src = '';
         img.style.display = 'none';
-        svgOutline.style.display = (s.map.showOutline !== false) ? 'block' : 'none';
+        baseSvg.style.display = (s.map.showBaseArt !== false) ? 'block' : 'none';
       }
+
+      renderMapBlocks();
 
       const pinsLayer = document.getElementById('map-pins-layer');
       pinsLayer.innerHTML = '';
 
-      s.map.pins.forEach(pin => {
+      (s.map.pins || []).forEach(pin => {
         const faction = getFactionById(pin.factionId);
         const pinColor = faction ? faction.color : (pin.color || '#ef4444');
         const pinIcon = pin.icon || '🚩';
@@ -2201,17 +2511,17 @@
       });
     }
 
-    function changeMapPreset(presetName) {
+    function changeMapStyle(styleName) {
       const s = getCurrentSeries();
-      s.map.preset = presetName;
+      s.map.style = styleName;
       s.map.imageUrl = '';
       saveState();
       renderMap();
     }
 
-    function toggleWorldOutline(checked) {
+    function toggleBaseArt(checked) {
       const s = getCurrentSeries();
-      s.map.showOutline = checked;
+      s.map.showBaseArt = checked;
       saveState();
       renderMap();
     }
@@ -2230,7 +2540,11 @@
       renderMap();
     }
 
-    function onMapClick(e) {
+    function onMapCanvasClick(e) {
+      if (isPanningMap || blockDragMoved) return;
+      if (!document.getElementById('toggle-pin-mode').checked) return;
+      if (e.target.closest('.map-pin') || e.target.closest('.map-block')) return;
+
       const wrapper = document.getElementById('map-wrapper');
       const rect = wrapper.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
@@ -2263,7 +2577,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = (evt) => {
         const s = getCurrentSeries();
         s.map.imageUrl = evt.target.result;
         saveState();
@@ -2309,7 +2623,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = (evt) => {
         try {
           const parsed = JSON.parse(evt.target.result);
           if (parsed.series) {
