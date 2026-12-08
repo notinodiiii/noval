@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全功能世界觀小說創作台</title>
+  <title>全功能世界觀小說創作台 v3</title>
   <style>
     :root {
       --bg-main: #121215;
@@ -30,9 +30,11 @@
       overflow: hidden;
     }
 
-    /* 側邊欄 */
+    /* 左側導航欄：整體可滑動 */
     .sidebar {
-      width: 290px;
+      width: 300px;
+      height: 100vh;
+      overflow-y: auto;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
       display: flex;
@@ -59,7 +61,6 @@
       border-radius: 12px;
     }
 
-    /* 系列選擇器 */
     .series-box {
       background: var(--bg-card);
       padding: 10px;
@@ -68,6 +69,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .series-label {
@@ -100,7 +102,7 @@
     .series-select {
       flex: 1;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .icon-btn {
@@ -115,11 +117,11 @@
     .icon-btn:hover { border-color: var(--accent); color: #fff; }
     .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
 
-    /* 主功能分頁導航 */
     .nav-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .nav-btn {
@@ -142,21 +144,21 @@
       color: #fff;
     }
 
-    /* 側邊列表區（書目/章節/角色） */
     .sidebar-section-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.8rem;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 2px;
+      flex-shrink: 0;
     }
 
     .btn-small-accent {
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 4px 8px;
+      padding: 5px 9px;
       border-radius: 5px;
       font-size: 0.78rem;
       cursor: pointer;
@@ -164,13 +166,10 @@
     }
     .btn-small-accent:hover { background: var(--accent-hover); }
 
-    .scroll-list {
-      flex: 1;
-      overflow-y: auto;
+    .books-tree {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding-right: 2px;
+      gap: 8px;
     }
 
     .book-group {
@@ -188,14 +187,14 @@
       align-items: center;
       font-size: 0.86rem;
       font-weight: 700;
-      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
     }
 
     .chapter-list {
       display: flex;
       flex-direction: column;
       padding: 4px;
-      gap: 3px;
+      gap: 2px;
     }
 
     .list-item {
@@ -220,7 +219,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 175px;
+      max-width: 185px;
     }
 
     .del-mini {
@@ -233,12 +232,13 @@
     }
     .del-mini:hover { color: var(--danger); }
 
-    /* 底部備份欄 */
     .footer-actions {
       display: flex;
       gap: 6px;
       border-top: 1px solid var(--border);
       padding-top: 10px;
+      margin-top: auto;
+      flex-shrink: 0;
     }
     .footer-btn {
       flex: 1;
@@ -271,7 +271,7 @@
       display: flex;
     }
 
-    /* 1. 寫作編輯器視圖 */
+    /* 1. 寫作編輯器 */
     .editor-container {
       flex: 1;
       display: flex;
@@ -317,7 +317,7 @@
       padding: 0 !important;
     }
 
-    /* 2. 角色卡視圖 */
+    /* 2. 角色卡庫 */
     .char-grid-view {
       flex: 1;
       padding: 24px 32px;
@@ -331,11 +331,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 16px;
     }
 
@@ -370,14 +372,22 @@
       flex-shrink: 0;
     }
 
-    .char-meta {
-      font-size: 0.82rem;
-      color: var(--text-muted);
+    .custom-field-row {
+      background: rgba(255,255,255,0.03);
+      border-left: 2px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 0.83rem;
       line-height: 1.5;
-      white-space: pre-wrap;
     }
 
-    /* 3. 人物關係圖視圖（帶側邊角色卡預覽抽屜） */
+    .custom-field-label {
+      font-weight: 700;
+      color: #c4b5fd;
+      margin-right: 6px;
+    }
+
+    /* 3. 人物關係圖 */
     .graph-workspace {
       flex: 1;
       display: flex;
@@ -396,16 +406,16 @@
 
     .graph-toolbar {
       position: absolute;
-      top: 16px;
-      left: 16px;
-      right: 16px;
+      top: 14px;
+      left: 14px;
+      right: 14px;
       z-index: 10;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      background: rgba(26, 26, 31, 0.92);
+      gap: 6px;
+      background: rgba(26, 26, 31, 0.94);
       backdrop-filter: blur(8px);
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       align-items: center;
@@ -421,7 +431,6 @@
     .node-circle {
       stroke: #fff;
       stroke-width: 2.5px;
-      transition: r 0.15s;
     }
     .node-group:hover .node-circle { stroke: #facc15; stroke-width: 3.5px; }
     .node-label {
@@ -430,26 +439,26 @@
       font-weight: 700;
       text-anchor: middle;
       pointer-events: none;
-      text-shadow: 0 1px 4px #000;
     }
 
     .edge-label-bg {
       fill: #18181b;
-      stroke: #3f3f46;
+      stroke: #6366f1;
       stroke-width: 1px;
       rx: 4;
+      cursor: pointer;
     }
     .edge-label {
       fill: #e4e4e7;
       font-size: 11px;
+      font-weight: 600;
       text-anchor: middle;
       dominant-baseline: central;
       cursor: pointer;
     }
 
-    /* 點擊節點彈出的角色卡側邊面板 */
     .char-drawer {
-      width: 340px;
+      width: 350px;
       background: var(--bg-sidebar);
       border-left: 1px solid var(--border);
       padding: 20px;
@@ -461,7 +470,7 @@
     }
     .char-drawer.open { display: flex; }
 
-    /* 4. 時間線視圖 */
+    /* 4. 系列時間線 */
     .timeline-view {
       flex: 1;
       padding: 28px 40px;
@@ -527,26 +536,30 @@
       font-size: 0.72rem;
     }
 
-    /* 5. 世界地圖視圖 */
+    /* 5. 世界地圖標記 */
     .map-view {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 20px;
+      padding: 18px 24px;
       gap: 12px;
       overflow: hidden;
     }
 
     .map-toolbar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
+      background: var(--bg-card);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
 
     .map-stage {
       flex: 1;
-      background: #1e1b18;
+      background: #141418;
       border: 1px solid var(--border);
       border-radius: 10px;
       position: relative;
@@ -559,18 +572,56 @@
 
     .map-canvas-wrapper {
       position: relative;
-      display: inline-block;
-      min-width: 800px;
-      min-height: 520px;
-      background: radial-gradient(circle at center, #2d261e 0%, #1a1612 100%);
-      border: 1px dashed #4b4237;
+      width: 920px;
+      height: 560px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
     }
 
-    .map-canvas-wrapper img {
-      display: block;
-      max-width: 100%;
-      height: auto;
+    /* 預設地圖底圖模組樣式 */
+    .preset-parchment {
+      background:
+        radial-gradient(circle at 25% 30%, rgba(180, 140, 85, 0.28), transparent 50%),
+        radial-gradient(circle at 75% 70%, rgba(120, 85, 45, 0.25), transparent 55%),
+        linear-gradient(135deg, #d8c39e 0%, #c7ad82 55%, #b6986a 100%);
+      color: #3b2d1c;
+    }
+
+    .preset-starfield {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.25), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.2), transparent 50%),
+        radial-gradient(#ffffff 1px, transparent 1px),
+        linear-gradient(180deg, #090d1b 0%, #111830 100%);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 100% 100%;
+    }
+
+    .preset-ink {
+      background:
+        radial-gradient(ellipse at 30% 65%, rgba(45, 74, 62, 0.22), transparent 55%),
+        radial-gradient(ellipse at 75% 35%, rgba(90, 105, 95, 0.18), transparent 50%),
+        linear-gradient(160deg, #e7e2d8 0%, #d4cec2 100%);
+      color: #1f2924;
+    }
+
+    .preset-grid {
+      background:
+        linear-gradient(to right, rgba(99, 102, 241, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.16) 1px, transparent 1px),
+        linear-gradient(180deg, #161b26 0%, #10141d 100%);
+      background-size: 40px 40px, 40px 40px, 100% 100%;
+    }
+
+    .map-canvas-wrapper img.custom-map-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       user-select: none;
+      pointer-events: none;
     }
 
     .map-pin {
@@ -579,29 +630,44 @@
       cursor: pointer;
       text-align: center;
       z-index: 5;
+      max-width: 210px;
     }
 
     .pin-dot {
-      font-size: 1.4rem;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+      font-size: 1.35rem;
+      line-height: 1.1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75));
     }
 
     .pin-label {
-      background: rgba(18, 18, 21, 0.9);
+      display: inline-block;
+      background: rgba(18, 18, 21, 0.92);
       color: #fff;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
       border: 1px solid var(--accent);
       white-space: nowrap;
+    }
+
+    .pin-note {
+      margin-top: 3px;
+      background: rgba(24, 24, 29, 0.88);
+      color: #e4e4e7;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      line-height: 1.35;
+      border: 1px solid rgba(255,255,255,0.16);
+      word-break: break-word;
     }
 
     /* Modal 彈窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -614,18 +680,26 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 22px;
-      width: 440px;
-      max-width: 92vw;
+      width: 480px;
+      max-width: 94vw;
+      max-height: 88vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .dynamic-field-editor {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
   </style>
 </head>
@@ -638,7 +712,6 @@
       <span class="save-badge" id="save-badge">已自動儲存</span>
     </div>
 
-    <!-- 系列歸類區 -->
     <div class="series-box">
       <div class="series-label">
         <span>📚 當前小說系列</span>
@@ -652,7 +725,6 @@
       </div>
     </div>
 
-    <!-- 五大工作區切換 -->
     <div class="nav-grid">
       <button class="nav-btn active" data-view="editor" onclick="switchView('editor')">✍️ 章節寫作</button>
       <button class="nav-btn" data-view="characters" onclick="switchView('characters')">🪪 角色卡庫</button>
@@ -661,15 +733,13 @@
       <button class="nav-btn" style="grid-column: span 2;" data-view="map" onclick="switchView('map')">🗺️ 世界地圖標記</button>
     </div>
 
-    <!-- 書籍與章節目錄 -->
     <div class="sidebar-section-header">
-      <span>系列書目與章節</span>
+      <span>系列書目與章節（可向下滑動）</span>
       <button class="btn-small-accent" onclick="createBook()">＋ 新書</button>
     </div>
 
-    <div class="scroll-list" id="books-tree"></div>
+    <div class="books-tree" id="books-tree"></div>
 
-    <!-- 匯出與備份 -->
     <div class="footer-actions">
       <button class="footer-btn" onclick="exportCurrentBookTxt()">匯出本書TXT</button>
       <button class="footer-btn" onclick="exportFullBackup()">備份全部</button>
@@ -697,8 +767,8 @@
       <div class="char-grid-view">
         <div class="panel-header">
           <div>
-            <h2 style="font-size: 1.25rem;">🪪 系列角色卡（新增後自動加入人物關係圖）</h2>
-            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">同一個系列底下所有作品共用此角色庫</p>
+            <h2 style="font-size: 1.25rem;">🪪 系列角色卡（自由自訂欄位 + 自動同步關係圖）</h2>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">每個角色可自由新增任何設定欄位；新增後自動加入人物關係圖</p>
           </div>
           <button class="btn-small-accent" style="padding: 8px 14px; font-size: 0.88rem;" onclick="openCharModal()">＋ 新增角色卡</button>
         </div>
@@ -712,17 +782,19 @@
         <div class="graph-main">
           <div class="graph-toolbar">
             <button class="btn-small-accent" onclick="openCharModal()">＋ 新增角色</button>
-            <span style="color: var(--border);">|</span>
             <select id="rel-from" style="font-size: 0.82rem;"></select>
-            <input type="text" id="rel-label" placeholder="關係（如：師徒/宿敵/暗戀）" style="width: 175px; font-size: 0.82rem;" />
+            <select id="rel-dir" style="font-size: 0.82rem;" title="箭頭方向">
+              <option value="single">單向 →</option>
+              <option value="both">雙向 ↔</option>
+            </select>
             <select id="rel-to" style="font-size: 0.82rem;"></select>
+            <input type="text" id="rel-label" placeholder="關係名稱（如：師徒 / 暗戀 / 宿敵）" style="width: 175px; font-size: 0.82rem;" />
             <button class="btn-small-accent" onclick="addRelation()">連接關係</button>
-            <span style="font-size: 0.76rem; color: var(--text-muted); margin-left: auto;">💡 拖拉圓圈排位 · 撳圓圈睇角色卡 · 撳文字刪連線</span>
+            <span style="font-size: 0.74rem; color: var(--text-muted); margin-left: auto;">💡 拖拉節點 · 撳節點睇卡 · 多重關係自動上下排開 · 撳關係標籤可刪除</span>
           </div>
           <svg id="relation-svg"></svg>
         </div>
 
-        <!-- 點擊角色節點彈出的角色卡詳情抽屜 -->
         <div class="char-drawer" id="char-drawer">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3 style="font-size:1.05rem;">🪪 角色卡詳情</h3>
@@ -744,8 +816,8 @@
         </div>
 
         <div class="timeline-form">
-          <input type="text" id="tl-date" placeholder="時間點（如：天元302年 / 第一部開始前3年）" style="width: 240px;" />
-          <select id="tl-book-select" style="width: 160px;"></select>
+          <input type="text" id="tl-date" placeholder="時間點（如：天元302年 / 前傳3年前）" style="width: 240px;" />
+          <select id="tl-book-select" style="width: 165px;"></select>
           <input type="text" id="tl-title" placeholder="事件標題" style="flex: 1; min-width: 180px;" />
           <input type="text" id="tl-desc" placeholder="詳細經過與影響..." style="width: 100%;" />
           <button class="btn-small-accent" style="padding: 8px 16px;" onclick="addTimelineEvent()">＋ 加入時間線</button>
@@ -759,19 +831,31 @@
     <section id="view-map" class="view-panel">
       <div class="map-view">
         <div class="map-toolbar">
-          <h2 style="font-size: 1.15rem;">🗺️ 世界地圖</h2>
+          <span style="font-size: 0.85rem; font-weight: 700;">🗺️ 底圖模組：</span>
+          <select id="map-preset-select" style="font-size: 0.82rem;" onchange="changeMapPreset(this.value)">
+            <option value="parchment">古卷羊皮紙（奇幻大陸）</option>
+            <option value="starfield">暗夜星域（星際／秘境）</option>
+            <option value="ink">青綠山水（仙俠／江湖）</option>
+            <option value="grid">戰術方格（現代／都市／副本）</option>
+          </select>
           <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
-          <button class="icon-btn" onclick="document.getElementById('map-upload').click()">📁 上載地圖圖片</button>
-          <button class="icon-btn" onclick="setMapUrl()">🔗 貼上圖片網址</button>
-          <span style="font-size: 0.8rem; color: var(--text-muted);">💡 直接喺地圖任何位置撳一下就可以插旗新增地點標記！</span>
+          <button class="icon-btn" onclick="document.getElementById('map-upload').click()">📁 自訂圖片</button>
+          <button class="icon-btn" onclick="setMapUrl()">🔗 貼網址</button>
+          <button class="icon-btn" onclick="clearCustomMapImage()">↺ 用預設底圖</button>
+
+          <label style="margin-left:auto; display:flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer;">
+            <input type="checkbox" id="toggle-pin-notes" onchange="togglePinNotes(this.checked)" />
+            喺地圖上顯示地標備註
+          </label>
+        </div>
+
+        <div style="font-size: 0.78rem; color: var(--text-muted);">
+          💡 喺地圖任何位置撳一下插旗；撳現有地標可修改備註或輸入「刪除」移除。
         </div>
 
         <div class="map-stage">
-          <div class="map-canvas-wrapper" id="map-wrapper" onclick="onMapClick(event)">
-            <img id="map-img" src="" alt="" style="display:none;" />
-            <div id="map-placeholder" style="padding: 220px 40px; text-align:center; color: #8c7b65;">
-              未上載地圖底圖（你可以直接喺呢塊預設羊皮紙畫布上撳任何位插旗，或者按上方「上載地圖圖片」）
-            </div>
+          <div class="map-canvas-wrapper preset-parchment" id="map-wrapper" onclick="onMapClick(event)">
+            <img id="map-img" class="custom-map-img" src="" alt="" style="display:none;" />
             <div id="map-pins-layer"></div>
           </div>
         </div>
@@ -780,18 +864,19 @@
 
   </main>
 
-  <!-- 新增/編輯角色卡 Modal -->
+  <!-- 新增/編輯角色卡 Modal（支援動態自訂欄位） -->
   <div class="modal-backdrop" id="char-modal">
     <div class="modal-box">
       <h3 id="char-modal-title">新增角色卡</h3>
       <input type="hidden" id="edit-char-id" />
+
       <label style="font-size:0.8rem; color:var(--text-muted);">角色姓名 *</label>
       <input type="text" id="char-name" placeholder="例如：沈清辭" />
-      
+
       <div style="display:flex; gap:10px;">
         <div style="flex:1;">
           <label style="font-size:0.8rem; color:var(--text-muted);">身份 / 定位</label>
-          <input type="text" id="char-role" placeholder="例如：女主 / 劍修" style="width:100%; margin-top:4px;" />
+          <input type="text" id="char-role" placeholder="例如：核心主角 / 宗門長老" style="width:100%; margin-top:4px;" />
         </div>
         <div>
           <label style="font-size:0.8rem; color:var(--text-muted);">代表色</label>
@@ -799,11 +884,12 @@
         </div>
       </div>
 
-      <label style="font-size:0.8rem; color:var(--text-muted);">外貌與性格特徵</label>
-      <textarea id="char-traits" rows="3" placeholder="外貌特徵、性格底色、口頭禪..."></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+        <label style="font-size:0.82rem; font-weight:700; color:#c4b5fd;">自訂設定欄位（可自由增減）</label>
+        <button type="button" class="btn-small-accent" onclick="addDynamicFieldRow('', '')">＋ 加欄位</button>
+      </div>
 
-      <label style="font-size:0.8rem; color:var(--text-muted);">背景故事與核心動機</label>
-      <textarea id="char-bio" rows="4" placeholder="過去經歷、隱藏秘密、人物弧光..."></textarea>
+      <div id="dynamic-fields-container" style="display:flex; flex-direction:column; gap:8px;"></div>
 
       <div class="modal-actions">
         <button class="icon-btn" onclick="closeCharModal()">取消</button>
@@ -813,7 +899,6 @@
   </div>
 
   <script>
-    // 預設資料結構：Series -> Books -> Chapters + Series-wide Worldbuilding
     const defaultData = {
       activeSeriesId: 's_default',
       activeBookId: 'b_default',
@@ -832,17 +917,41 @@
             }
           ],
           characters: [
-            { id: 'ch1', name: '主角甲', role: '核心主角', color: '#8b5cf6', traits: '冷靜果斷，擅長布局', bio: '背負家族秘密踏上旅途。', x: 260, y: 240 },
-            { id: 'ch2', name: '主角乙', role: '關鍵搭檔', color: '#ec4899', traits: '表面隨性，實則心思縝密', bio: '與主角甲在邊境小鎮相遇。', x: 520, y: 240 }
+            {
+              id: 'ch1',
+              name: '角色 A',
+              role: '核心主角',
+              color: '#8b5cf6',
+              fields: [
+                { label: '性格', value: '冷靜克制，行動前先算後果' },
+                { label: '秘密', value: '持有半塊殘缺密鑰' }
+              ],
+              x: 260,
+              y: 250
+            },
+            {
+              id: 'ch2',
+              name: '角色 B',
+              role: '關鍵對手／盟友',
+              color: '#ec4899',
+              fields: [
+                { label: '性格', value: '鋒芒畢露，重承諾' },
+                { label: '核心動機', value: '查明舊案真相' }
+              ],
+              x: 540,
+              y: 250
+            }
           ],
           relations: [
-            { id: 'r1', from: 'ch1', to: 'ch2', label: '生死搭檔' }
+            { id: 'r1', from: 'ch1', to: 'ch2', dir: 'both', label: '亦敵亦友' }
           ],
           timeline: [
-            { id: 't1', date: '歷元 101 年', bookId: 'b_default', title: '邊境異變', desc: '兩位主角首次相遇並捲入事件。' }
+            { id: 't1', date: '歷元 101 年', bookId: 'b_default', title: '邊境異變', desc: '兩位角色首次交鋒並捲入事件。' }
           ],
           map: {
+            preset: 'parchment',
             imageUrl: '',
+            showNotes: true,
             pins: [
               { id: 'p1', x: 35, y: 45, name: '王都', desc: '政治與權力中心' }
             ]
@@ -851,17 +960,15 @@
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem('world_novel_studio_v2')) || defaultData;
+    let state = JSON.parse(localStorage.getItem('world_novel_studio_v3')) || defaultData;
 
     function getCurrentSeries() {
       return state.series.find(s => s.id === state.activeSeriesId) || state.series[0];
     }
-
     function getCurrentBook() {
       const s = getCurrentSeries();
       return s.books.find(b => b.id === state.activeBookId) || s.books[0];
     }
-
     function getCurrentChapter() {
       const b = getCurrentBook();
       if (!b) return null;
@@ -869,7 +976,7 @@
     }
 
     function saveState() {
-      localStorage.setItem('world_novel_studio_v2', JSON.stringify(state));
+      localStorage.setItem('world_novel_studio_v3', JSON.stringify(state));
       const badge = document.getElementById('save-badge');
       badge.textContent = '已自動儲存';
       badge.style.color = '#10b981';
@@ -917,7 +1024,7 @@
     }
 
     function createSeries() {
-      const name = prompt('請輸入新系列名稱（例如：仙俠三部曲 / 現代都市系列）：');
+      const name = prompt('請輸入新系列名稱：');
       if (!name || !name.trim()) return;
       const newS = {
         id: 's_' + Date.now(),
@@ -930,7 +1037,7 @@
         characters: [],
         relations: [],
         timeline: [],
-        map: { imageUrl: '', pins: [] }
+        map: { preset: 'parchment', imageUrl: '', showNotes: true, pins: [] }
       };
       state.series.push(newS);
       switchSeries(newS.id);
@@ -949,7 +1056,7 @@
     function deleteSeries() {
       if (state.series.length <= 1) return alert('至少需要保留一個系列！');
       const s = getCurrentSeries();
-      if (!confirm(`確定要刪除成個「${s.name}」系列（包含入面所有書目同設定）？`)) return;
+      if (!confirm(`確定要刪除成個「${s.name}」系列？`)) return;
       state.series = state.series.filter(item => item.id !== s.id);
       switchSeries(state.series[0].id);
     }
@@ -967,7 +1074,7 @@
         const header = document.createElement('div');
         header.className = 'book-header';
         header.innerHTML = `
-          <span onclick="renameBook('${book.id}')" title="撳一下改書名">📘 ${book.title}</span>
+          <span style="cursor:pointer;" onclick="renameBook('${book.id}')" title="撳一下改書名">📘 ${book.title}</span>
           <div>
             <button class="del-mini" title="新增章節" onclick="createChapter('${book.id}')">＋章</button>
             <button class="del-mini" title="刪除書本" onclick="deleteBook('${book.id}')">✕</button>
@@ -1100,53 +1207,75 @@
       document.getElementById('word-count').textContent = `字數：${txt.length}`;
     }
 
-    // --- 角色卡庫 & 自動同步至人物關係圖 ---
+    // --- 角色卡庫（自由新增欄位） ---
     function renderCharactersGrid() {
       const grid = document.getElementById('char-cards-grid');
       grid.innerHTML = '';
       const s = getCurrentSeries();
 
       s.characters.forEach(c => {
+        const fieldsHtml = (c.fields || [])
+          .filter(f => f.label || f.value)
+          .map(f => `
+            <div class="custom-field-row">
+              <span class="custom-field-label">${escapeHtml(f.label || '欄位')}：</span>
+              <span>${escapeHtml(f.value || '')}</span>
+            </div>
+          `).join('');
+
         const card = document.createElement('div');
         card.className = 'char-card';
         card.innerHTML = `
           <div class="char-card-head">
             <div class="avatar-circle" style="background:${c.color}">${c.name.slice(0, 1)}</div>
             <div style="flex:1;">
-              <div style="font-weight:700; font-size:1.05rem;">${c.name}</div>
-              <div style="font-size:0.78rem; color:var(--accent);">${c.role || '未設定定位'}</div>
+              <div style="font-weight:700; font-size:1.05rem;">${escapeHtml(c.name)}</div>
+              <div style="font-size:0.78rem; color:var(--accent);">${escapeHtml(c.role || '未設定定位')}</div>
             </div>
             <button class="icon-btn" onclick="openCharModal('${c.id}')">✎</button>
             <button class="icon-btn danger" onclick="deleteCharacter('${c.id}')">✕</button>
           </div>
-          <div class="char-meta"><strong>【特徵】</strong>${c.traits || '無'}</div>
-          <div class="char-meta"><strong>【背景】</strong>${c.bio || '無'}</div>
+          ${fieldsHtml || '<div style="font-size:0.8rem; color:var(--text-muted);">未新增自訂欄位</div>'}
         `;
         grid.appendChild(card);
       });
       renderSeriesSelector();
     }
 
+    function addDynamicFieldRow(label = '', value = '') {
+      const container = document.getElementById('dynamic-fields-container');
+      const row = document.createElement('div');
+      row.className = 'dynamic-field-editor';
+      row.innerHTML = `
+        <input type="text" class="dyn-label" placeholder="欄位名（如：能力/弱點）" value="${escapeAttr(label)}" style="width: 130px; font-size: 0.84rem;" />
+        <input type="text" class="dyn-value" placeholder="內容..." value="${escapeAttr(value)}" style="flex: 1; font-size: 0.84rem;" />
+        <button type="button" class="icon-btn danger" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
     function openCharModal(charId = null) {
       const modal = document.getElementById('char-modal');
+      const container = document.getElementById('dynamic-fields-container');
+      container.innerHTML = '';
       const s = getCurrentSeries();
+
       if (charId) {
         const c = s.characters.find(item => item.id === charId);
         document.getElementById('char-modal-title').textContent = '編輯角色卡';
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
-        document.getElementById('char-role').value = c.role;
-        document.getElementById('char-color').value = c.color;
-        document.getElementById('char-traits').value = c.traits;
-        document.getElementById('char-bio').value = c.bio;
+        document.getElementById('char-role').value = c.role || '';
+        document.getElementById('char-color').value = c.color || '#8b5cf6';
+        (c.fields || []).forEach(f => addDynamicFieldRow(f.label, f.value));
       } else {
         document.getElementById('char-modal-title').textContent = '新增角色卡（自動加入關係圖）';
         document.getElementById('edit-char-id').value = '';
         document.getElementById('char-name').value = '';
         document.getElementById('char-role').value = '';
         document.getElementById('char-color').value = '#8b5cf6';
-        document.getElementById('char-traits').value = '';
-        document.getElementById('char-bio').value = '';
+        addDynamicFieldRow('性格', '');
+        addDynamicFieldRow('背景', '');
       }
       modal.classList.add('open');
     }
@@ -1159,24 +1288,29 @@
       const name = document.getElementById('char-name').value.trim();
       if (!name) return alert('請輸入角色姓名！');
 
+      const fields = [];
+      document.querySelectorAll('#dynamic-fields-container .dynamic-field-editor').forEach(row => {
+        const label = row.querySelector('.dyn-label').value.trim();
+        const value = row.querySelector('.dyn-value').value.trim();
+        if (label || value) fields.push({ label, value });
+      });
+
       const s = getCurrentSeries();
       const editId = document.getElementById('edit-char-id').value;
       const payload = {
         name,
         role: document.getElementById('char-role').value.trim(),
         color: document.getElementById('char-color').value,
-        traits: document.getElementById('char-traits').value.trim(),
-        bio: document.getElementById('char-bio').value.trim()
+        fields
       };
 
       if (editId) {
         const c = s.characters.find(item => item.id === editId);
         Object.assign(c, payload);
       } else {
-        // 自動喺關係圖畫布中央附近分配座標
-        const angle = s.characters.length * 1.1;
-        const x = Math.round(380 + Math.cos(angle) * 140);
-        const y = Math.round(280 + Math.sin(angle) * 120);
+        const angle = s.characters.length * 1.15;
+        const x = Math.round(390 + Math.cos(angle) * 145);
+        const y = Math.round(290 + Math.sin(angle) * 125);
         s.characters.push({
           id: 'ch_' + Date.now(),
           ...payload,
@@ -1202,67 +1336,105 @@
       renderRelationGraph();
     }
 
-    // --- 人物關係圖（互動拖拉 + 點擊顯示角色卡） ---
+    // --- 人物關係圖（單向/雙向箭頭 + 多重關係上下排開） ---
     let draggingNode = null;
 
     function renderRelationGraph() {
       const s = getCurrentSeries();
       const svg = document.getElementById('relation-svg');
-      svg.innerHTML = '';
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrow-end" viewBox="0 0 10 10" refX="33" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#a78bfa" />
+          </marker>
+          <marker id="arrow-start" viewBox="0 0 10 10" refX="-23" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 9 1.5 L 0 5 L 9 8.5 z" fill="#a78bfa" />
+          </marker>
+        </defs>
+      `;
 
-      // 更新工具列角色下拉選單
       const fromSel = document.getElementById('rel-from');
       const toSel = document.getElementById('rel-to');
+      const prevFrom = fromSel.value;
+      const prevTo = toSel.value;
       fromSel.innerHTML = '';
       toSel.innerHTML = '';
       s.characters.forEach(c => {
-        fromSel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
-        toSel.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        fromSel.innerHTML += `<option value="${c.id}">${escapeHtml(c.name)}</option>`;
+        toSel.innerHTML += `<option value="${c.id}">${escapeHtml(c.name)}</option>`;
       });
+      if (prevFrom) fromSel.value = prevFrom;
+      if (prevTo) toSel.value = prevTo;
 
-      // 1. 畫關係連線
+      // 將同一對角色之間（不分方向）嘅關係分組，方便上下錯開
+      const pairGroups = {};
       s.relations.forEach(rel => {
-        const c1 = s.characters.find(c => c.id === rel.from);
-        const c2 = s.characters.find(c => c.id === rel.to);
-        if (!c1 || !c2) return;
-
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', c1.x);
-        line.setAttribute('y1', c1.y);
-        line.setAttribute('x2', c2.x);
-        line.setAttribute('y2', c2.y);
-        line.setAttribute('stroke', '#6366f1');
-        line.setAttribute('stroke-width', '2');
-        svg.appendChild(line);
-
-        const midX = (c1.x + c2.x) / 2;
-        const midY = (c1.y + c2.y) / 2;
-
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        const labelWidth = Math.max(46, rel.label.length * 14 + 14);
-        rect.setAttribute('x', midX - labelWidth / 2);
-        rect.setAttribute('y', midY - 11);
-        rect.setAttribute('width', labelWidth);
-        rect.setAttribute('height', 22);
-        rect.setAttribute('class', 'edge-label-bg');
-        svg.appendChild(rect);
-
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', midX);
-        text.setAttribute('y', midY);
-        text.setAttribute('class', 'edge-label');
-        text.textContent = rel.label;
-        text.onclick = () => {
-          if (confirm(`要刪除「${c1.name} ↔ ${c2.name}（${rel.label}）」呢條關係線嗎？`)) {
-            s.relations = s.relations.filter(r => r.id !== rel.id);
-            saveState();
-            renderRelationGraph();
-          }
-        };
-        svg.appendChild(text);
+        const key = [rel.from, rel.to].sort().join('__');
+        if (!pairGroups[key]) pairGroups[key] = [];
+        pairGroups[key].push(rel);
       });
 
-      // 2. 畫角色節點
+      Object.values(pairGroups).forEach(group => {
+        const count = group.length;
+        group.forEach((rel, idx) => {
+          const c1 = s.characters.find(c => c.id === rel.from);
+          const c2 = s.characters.find(c => c.id === rel.to);
+          if (!c1 || !c2) return;
+
+          // 上下垂直偏移量（索引居中為 0，其餘上下展開）
+          const offsetIndex = idx - (count - 1) / 2;
+          const verticalStep = 28;
+          const dyOffset = offsetIndex * verticalStep;
+
+          const midX = (c1.x + c2.x) / 2;
+          const midY = (c1.y + c2.y) / 2 + dyOffset;
+
+          // 用二次貝茲曲線（quadratic curve）令多條線上下分開唔重疊
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const d = `M ${c1.x} ${c1.y} Q ${midX} ${midY} ${c2.x} ${c2.y}`;
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#8b5cf6');
+          path.setAttribute('stroke-width', '2');
+          path.setAttribute('marker-end', 'url(#arrow-end)');
+          if (rel.dir === 'both') {
+            path.setAttribute('marker-start', 'url(#arrow-start)');
+          }
+          svg.appendChild(path);
+
+          const dirSymbol = rel.dir === 'both' ? '↔' : '→';
+          const textContent = `${dirSymbol} ${rel.label}`;
+          const labelWidth = Math.max(54, textContent.length * 11 + 16);
+
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', midX - labelWidth / 2);
+          rect.setAttribute('y', midY - 11);
+          rect.setAttribute('width', labelWidth);
+          rect.setAttribute('height', 22);
+          rect.setAttribute('class', 'edge-label-bg');
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', midX);
+          text.setAttribute('y', midY);
+          text.setAttribute('class', 'edge-label');
+          text.textContent = textContent;
+
+          const removeHandler = () => {
+            if (confirm(`要刪除「${c1.name} ${dirSymbol} ${c2.name}（${rel.label}）」呢條關係嗎？`)) {
+              s.relations = s.relations.filter(r => r.id !== rel.id);
+              saveState();
+              renderRelationGraph();
+            }
+          };
+          rect.onclick = removeHandler;
+          text.onclick = removeHandler;
+
+          svg.appendChild(rect);
+          svg.appendChild(text);
+        });
+      });
+
+      // 畫角色節點
       s.characters.forEach(c => {
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('class', 'node-group');
@@ -1294,13 +1466,9 @@
           draggingNode = c;
           moved = false;
         };
-
         g.onmousemove = () => { moved = true; };
-
         g.onmouseup = () => {
-          if (!moved) {
-            openCharDrawer(c.id);
-          }
+          if (!moved) openCharDrawer(c.id);
         };
 
         svg.appendChild(g);
@@ -1325,15 +1493,17 @@
     function addRelation() {
       const from = document.getElementById('rel-from').value;
       const to = document.getElementById('rel-to').value;
+      const dir = document.getElementById('rel-dir').value;
       const label = document.getElementById('rel-label').value.trim();
       if (!from || !to || from === to) return alert('請選擇兩個唔同嘅角色！');
-      if (!label) return alert('請輸入關係描述（例如：師徒、宿敵）！');
+      if (!label) return alert('請輸入關係名稱！');
 
       const s = getCurrentSeries();
       s.relations.push({
         id: 'rel_' + Date.now(),
         from,
         to,
+        dir,
         label
       });
       document.getElementById('rel-label').value = '';
@@ -1341,18 +1511,24 @@
       renderRelationGraph();
     }
 
-    // 點擊關係圖節點彈出角色卡
     function openCharDrawer(charId) {
       const s = getCurrentSeries();
       const c = s.characters.find(item => item.id === charId);
       if (!c) return;
 
+      const fieldsBlock = (c.fields || []).map(f => `
+        <div style="background:var(--bg-card); padding:9px 11px; border-radius:8px; font-size:0.84rem; line-height:1.55;">
+          <strong style="color:#c4b5fd;">${escapeHtml(f.label || '欄位')}：</strong><br>${escapeHtml(f.value || '無')}
+        </div>
+      `).join('');
+
       const related = s.relations
         .filter(r => r.from === charId || r.to === charId)
         .map(r => {
-          const otherId = r.from === charId ? r.to : r.from;
-          const other = s.characters.find(x => x.id === otherId);
-          return `• 與 <strong>${other?.name}</strong>：${r.label}`;
+          const isFrom = r.from === charId;
+          const other = s.characters.find(x => x.id === (isFrom ? r.to : r.from));
+          const arrowText = r.dir === 'both' ? '↔ 雙向' : (isFrom ? '→ 單向指向' : '← 單向來自');
+          return `• ${arrowText} <strong>${escapeHtml(other?.name || '')}</strong>：${escapeHtml(r.label)}`;
         }).join('<br>') || '暫無建立關係線';
 
       const drawer = document.getElementById('char-drawer');
@@ -1360,17 +1536,12 @@
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="avatar-circle" style="background:${c.color}">${c.name.slice(0,1)}</div>
           <div>
-            <div style="font-size:1.15rem; font-weight:700;">${c.name}</div>
-            <div style="font-size:0.82rem; color:var(--accent);">${c.role || '未設定定位'}</div>
+            <div style="font-size:1.15rem; font-weight:700;">${escapeHtml(c.name)}</div>
+            <div style="font-size:0.82rem; color:var(--accent);">${escapeHtml(c.role || '未設定定位')}</div>
           </div>
         </div>
-        <div style="background:var(--bg-card); padding:10px; border-radius:8px; font-size:0.85rem; line-height:1.6;">
-          <strong>外貌與性格：</strong><br>${c.traits || '未填寫'}
-        </div>
-        <div style="background:var(--bg-card); padding:10px; border-radius:8px; font-size:0.85rem; line-height:1.6;">
-          <strong>背景故事：</strong><br>${c.bio || '未填寫'}
-        </div>
-        <div style="background:var(--bg-card); padding:10px; border-radius:8px; font-size:0.85rem; line-height:1.6;">
+        ${fieldsBlock}
+        <div style="background:var(--bg-card); padding:10px; border-radius:8px; font-size:0.84rem; line-height:1.6;">
           <strong>人際關係網：</strong><br>${related}
         </div>
         <button class="btn-small-accent" style="padding:8px;" onclick="openCharModal('${c.id}')">✎ 編輯此角色卡</button>
@@ -1388,7 +1559,7 @@
       const bookSel = document.getElementById('tl-book-select');
       bookSel.innerHTML = '<option value="">全系列通用事件</option>';
       s.books.forEach(b => {
-        bookSel.innerHTML += `<option value="${b.id}">${b.title}</option>`;
+        bookSel.innerHTML += `<option value="${b.id}">${escapeHtml(b.title)}</option>`;
       });
 
       const track = document.getElementById('timeline-track');
@@ -1399,14 +1570,14 @@
         node.className = 'timeline-node';
         node.innerHTML = `
           <div class="tl-time">
-            <span>${ev.date}</span>
+            <span>${escapeHtml(ev.date)}</span>
             <div>
-              ${book ? `<span class="tl-book-tag">📘 ${book.title}</span>` : ''}
+              ${book ? `<span class="tl-book-tag">📘 ${escapeHtml(book.title)}</span>` : ''}
               <button class="del-mini" onclick="deleteTimelineEvent('${ev.id}')">✕</button>
             </div>
           </div>
-          <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">${ev.title}</div>
-          <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.5;">${ev.desc}</div>
+          <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">${escapeHtml(ev.title)}</div>
+          <div style="font-size:0.86rem; color:var(--text-muted); line-height:1.5;">${escapeHtml(ev.desc)}</div>
         `;
         track.appendChild(node);
       });
@@ -1435,35 +1606,48 @@
       renderTimeline();
     }
 
-    // --- 世界地圖標記 ---
+    // --- 世界地圖標記（預設底圖模組 + 備註顯示開關） ---
     function renderMap() {
       const s = getCurrentSeries();
+      if (!s.map) s.map = { preset: 'parchment', imageUrl: '', showNotes: true, pins: [] };
+
+      const wrapper = document.getElementById('map-wrapper');
       const img = document.getElementById('map-img');
-      const placeholder = document.getElementById('map-placeholder');
-      const pinsLayer = document.getElementById('map-pins-layer');
+      const presetSel = document.getElementById('map-preset-select');
+      const noteToggle = document.getElementById('toggle-pin-notes');
+
+      presetSel.value = s.map.preset || 'parchment';
+      noteToggle.checked = s.map.showNotes !== false;
+
+      wrapper.className = `map-canvas-wrapper preset-${s.map.preset || 'parchment'}`;
 
       if (s.map.imageUrl) {
         img.src = s.map.imageUrl;
         img.style.display = 'block';
-        placeholder.style.display = 'none';
       } else {
+        img.src = '';
         img.style.display = 'none';
-        placeholder.style.display = 'block';
       }
 
+      const pinsLayer = document.getElementById('map-pins-layer');
       pinsLayer.innerHTML = '';
+
       s.map.pins.forEach(pin => {
         const el = document.createElement('div');
         el.className = 'map-pin';
         el.style.left = pin.x + '%';
         el.style.top = pin.y + '%';
+
+        const showNoteHere = (s.map.showNotes !== false) && pin.desc;
         el.innerHTML = `
           <div class="pin-dot">📍</div>
-          <div class="pin-label">${pin.name}</div>
+          <div class="pin-label">${escapeHtml(pin.name)}</div>
+          ${showNoteHere ? `<div class="pin-note">${escapeHtml(pin.desc)}</div>` : ''}
         `;
+
         el.onclick = (e) => {
           e.stopPropagation();
-          const action = prompt(`【${pin.name}】\n${pin.desc || '無備註'}\n\n輸入新備註修改，或輸入「刪除」移除此地標：`, pin.desc);
+          const action = prompt(`【${pin.name}】\n目前備註：${pin.desc || '（無）'}\n\n輸入新備註修改，或輸入「刪除」移除此地標：`, pin.desc || '');
           if (action === null) return;
           if (action.trim() === '刪除') {
             s.map.pins = s.map.pins.filter(p => p.id !== pin.id);
@@ -1473,8 +1657,31 @@
           saveState();
           renderMap();
         };
+
         pinsLayer.appendChild(el);
       });
+    }
+
+    function changeMapPreset(presetName) {
+      const s = getCurrentSeries();
+      s.map.preset = presetName;
+      s.map.imageUrl = '';
+      saveState();
+      renderMap();
+    }
+
+    function clearCustomMapImage() {
+      const s = getCurrentSeries();
+      s.map.imageUrl = '';
+      saveState();
+      renderMap();
+    }
+
+    function togglePinNotes(checked) {
+      const s = getCurrentSeries();
+      s.map.showNotes = checked;
+      saveState();
+      renderMap();
     }
 
     function onMapClick(e) {
@@ -1483,9 +1690,9 @@
       const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
       const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
 
-      const name = prompt('喺呢個位置新增地點名稱（例如：黑風谷 / 學院主城）：');
+      const name = prompt('喺呢個位置新增地點名稱：');
       if (!name || !name.trim()) return;
-      const desc = prompt('輸入地點設定或勢力備註（可留空）：') || '';
+      const desc = prompt('輸入地點備註（可留空）：') || '';
 
       const s = getCurrentSeries();
       s.map.pins.push({
@@ -1566,6 +1773,18 @@
       reader.readAsText(file);
     }
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/"/g, '&quot;');
+    }
+
     function refreshAll() {
       renderSeriesSelector();
       renderBooksTree();
@@ -1576,7 +1795,6 @@
       renderMap();
     }
 
-    // 初始化啟動
     refreshAll();
   </script>
 </body>
