@@ -4354,72 +4354,165 @@
       a.click();
     }
 
-    function exportFullBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `全系列創作備份_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
+    function normalizeImportedState(raw) {
+      const base = JSON.parse(JSON.stringify(defaultData));
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.series) || raw.series.length === 0) {
+        return null;
+      }
+
+      const normalizedSeries = raw.series.map((s, idx) => {
+        const sid = s && s.id ? String(s.id) : `s_imp_${idx}_${Date.now()}`;
+        const books = Array.isArray(s?.books) && s.books.length
+          ? s.books.map((b, bIdx) => ({
+              id: b && b.id ? String(b.id) : `b_${sid}_${bIdx}`,
+              title: b && b.title ? String(b.title) : `第 ${bIdx + 1} 本`,
+              chapters: Array.isArray(b?.chapters) && b.chapters.length
+                ? b.chapters.map((c, cIdx) => ({
+                    id: c && c.id ? String(c.id) : `c_${sid}_${bIdx}_${cIdx}`,
+                    title: c && typeof c.title === 'string' ? c.title : `第 ${cIdx + 1} 章`,
+                    content: c && typeof c.content === 'string' ? c.content : ''
+                  }))
+                : [{ id: `c_${sid}_${bIdx}_0`, title: '第一章', content: '' }]
+            }))
+          : [{
+              id: `b_${sid}_0`,
+              title: '第一本',
+              chapters: [{ id: `c_${sid}_0_0`, title: '第一章', content: '' }]
+            }];
+
+        const factions = Array.isArray(s?.factions) && s.factions.length
+          ? s.factions.map((f, fIdx) => ({
+              id: f && f.id ? String(f.id) : (fIdx === 0 ? 'f_none' : `f_${sid}_${fIdx}`),
+              name: f && f.name ? String(f.name) : '未命名組織',
+              color: f && f.color ? String(f.color) : '#7c3aed',
+              background: f && typeof f.background === 'string' ? f.background : '',
+              fields: Array.isArray(f?.fields) ? f.fields : []
+            }))
+          : [{ id: 'f_none', name: '無所屬／自由人', color: '#7c3aed', background: '', fields: [] }];
+
+        const characters = Array.isArray(s?.characters)
+          ? s.characters.map((c, chIdx) => ({
+              id: c && c.id ? String(c.id) : `ch_${sid}_${chIdx}`,
+              name: c && c.name ? String(c.name) : `角色 ${chIdx + 1}`,
+              role: c && typeof c.role === 'string' ? c.role : '',
+              factionId: c && c.factionId ? String(c.factionId) : 'f_none',
+              bookIds: Array.isArray(c?.bookIds) ? c.bookIds : (c?.bookId ? [c.bookId] : []),
+              color: c && c.color ? String(c.color) : '#7c3aed',
+              avatar: c && typeof c.avatar === 'string' ? c.avatar : '',
+              fields: Array.isArray(c?.fields) ? c.fields : [],
+              x: typeof c?.x === 'number' && !Number.isNaN(c.x) ? c.x : 420 + chIdx * 140,
+              y: typeof c?.y === 'number' && !Number.isNaN(c.y) ? c.y : 340
+            }))
+          : [];
+
+        const relations = Array.isArray(s?.relations) ? s.relations : [];
+        const timeline = Array.isArray(s?.timeline) ? s.timeline : [];
+        const timelineSelectedBooks = Array.isArray(s?.timelineSelectedBooks) && s.timelineSelectedBooks.length
+          ? s.timelineSelectedBooks
+          : ['ALL'];
+
+        const mapPreset = buildShanHaiPresetMap(s?.map?.terrainSeed || 202612, s?.map?.style || 'shan-hai-map');
+        const mapData = {
+          ...mapPreset,
+          ...(s?.map && typeof s.map === 'object' ? s.map : {}),
+          terrainOptions: Array.isArray(s?.map?.terrainOptions) && s.map.terrainOptions.length
+            ? s.map.terrainOptions
+            : mapPreset.terrainOptions,
+          paintedTiles: s?.map?.paintedTiles && typeof s.map.paintedTiles === 'object' ? s.map.paintedTiles : {},
+          customBrushColorByKey: s?.map?.customBrushColorByKey && typeof s.map.customBrushColorByKey === 'object'
+            ? s.map.customBrushColorByKey
+            : {},
+          blocks: Array.isArray(s?.map?.blocks) ? s.map.blocks : mapPreset.blocks,
+          pins: Array.isArray(s?.map?.pins) ? s.map.pins : mapPreset.pins
+        };
+
+        return {
+          ...s,
+          id: sid,
+          name: s && s.name ? String(s.name) : `系列 ${idx + 1}`,
+          defaultFieldLabels: Array.isArray(s?.defaultFieldLabels) && s.defaultFieldLabels.length
+            ? s.defaultFieldLabels
+            : ['性格', '背景'],
+          factions,
+          books,
+          characters,
+          relations,
+          timeline,
+          timelineSelectedBooks,
+          map: mapData
+        };
+      });
+
+      const activeSeries = normalizedSeries.find(s => s.id === raw.activeSeriesId) || normalizedSeries[0];
+      const activeBook = activeSeries.books.find(b => b.id === raw.activeBookId) || activeSeries.books[0];
+      const activeChapter = activeBook.chapters.find(c => c.id === raw.activeChapterId) || activeBook.chapters[0];
+
+      return {
+        ...base,
+        ...raw,
+        darkMode: Boolean(raw.darkMode),
+        onLanding: Boolean(raw.onLanding),
+        series: normalizedSeries,
+        activeSeriesId: activeSeries.id,
+        activeBookId: activeBook ? activeBook.id : null,
+        activeChapterId: activeChapter ? activeChapter.id : null
+      };
     }
 
     function importFullBackup(e) {
-      const file = e.target.files[0];
+      const inputEl = e?.target;
+      const file = inputEl?.files?.[0];
       if (!file) return;
+
       const reader = new FileReader();
+      reader.onerror = () => {
+        console.error('FileReader 讀取檔案失敗：', reader.error);
+        showNotice('讀取檔案失敗，請重新選擇 JSON 檔');
+        if (inputEl) inputEl.value = '';
+      };
+
       reader.onload = (evt) => {
+        let parsed = null;
         try {
-          const parsed = JSON.parse(evt.target.result);
-          if (parsed.series) {
-            state = parsed;
-            saveState();
-            applyTheme();
-            syncScreenVisibility();
-            refreshAll();
-            showNotice('全系列資料還原成功');
-          } else {
-            showNotice('備份檔案格式不符');
+          const text = String(evt?.target?.result || '').replace(/^\uFEFF/, '').trim();
+          if (!text) {
+            showNotice('備份檔案內容為空');
+            if (inputEl) inputEl.value = '';
+            return;
           }
-        } catch {
-          showNotice('讀取檔案失敗');
+          parsed = JSON.parse(text);
+        } catch (parseErr) {
+          console.error('JSON 解析失敗：', parseErr);
+          showNotice('JSON 格式無效，無法解析檔案');
+          if (inputEl) inputEl.value = '';
+          return;
+        }
+
+        const safeState = normalizeImportedState(parsed);
+        if (!safeState) {
+          showNotice('備份檔案格式不符（缺少有效 series 資料）');
+          if (inputEl) inputEl.value = '';
+          return;
+        }
+
+        try {
+          state = safeState;
+          editorSelectedCharId = null;
+          editingTimelineId = null;
+          isFactionEditorOpen = false;
+          activeFactionEditId = null;
+          saveState();
+          applyTheme();
+          syncScreenVisibility();
+          refreshAll();
+          showNotice('全系列資料還原成功');
+        } catch (applyErr) {
+          console.error('還原資料時發生錯誤：', applyErr);
+          showNotice('資料已讀取，但套用畫面時發生錯誤');
+        } finally {
+          if (inputEl) inputEl.value = '';
         }
       };
-      reader.readAsText(file);
-    }
 
-    function clamp(num, min, max) {
-      return Math.min(max, Math.max(min, num));
+      reader.readAsText(file, 'utf-8');
     }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeAttr(str) {
-      return String(str || '').replace(/"/g, '&quot;');
-    }
-
-    function escapeJs(str) {
-      return String(str || '').replace(/'/g, "\\'");
-    }
-
-    function refreshAll() {
-      renderSeriesSelector();
-      renderFactionsPage();
-      renderBooksTree();
-      loadChapterEditor();
-      renderCharactersSection();
-      renderRelationGraph();
-      renderTimeline();
-      renderMap();
-    }
-
-    applyTheme();
-    syncScreenVisibility();
-    refreshAll();
-  </script>
-</body>
-</html>
