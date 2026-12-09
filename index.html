@@ -4363,27 +4363,76 @@
     }
 
     function importFullBackup(e) {
-      const file = e.target.files[0];
+      const inputEl = e?.target;
+      const file = inputEl?.files?.[0];
       if (!file) return;
+
       const reader = new FileReader();
+      reader.onerror = (err) => {
+        console.error('FileReader 讀取檔案錯誤：', err);
+        showNotice('讀取檔案失敗：瀏覽器未能讀取此檔案');
+        if (inputEl) inputEl.value = '';
+      };
+
       reader.onload = (evt) => {
         try {
-          const parsed = JSON.parse(evt.target.result);
-          if (parsed.series) {
-            state = parsed;
-            saveState();
-            applyTheme();
-            syncScreenVisibility();
-            refreshAll();
-            showNotice('全系列資料還原成功');
-          } else {
-            showNotice('備份檔案格式不符');
+          let rawText = String(evt.target?.result ?? '');
+          rawText = rawText.replace(/^\uFEFF/, '').trim();
+
+          if (!rawText) {
+            showNotice('讀取檔案失敗：檔案內容為空');
+            return;
           }
-        } catch {
-          showNotice('讀取檔案失敗');
+
+          let parsed;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (jsonErr) {
+            console.error('JSON 解析錯誤：', jsonErr);
+            showNotice(`讀取檔案失敗：JSON 格式無效（${jsonErr.message}）`);
+            return;
+          }
+
+          const candidate = (parsed && !Array.isArray(parsed.series) && parsed.data && Array.isArray(parsed.data.series))
+            ? parsed.data
+            : parsed;
+
+          if (!candidate || !Array.isArray(candidate.series) || candidate.series.length === 0) {
+            console.error('備份結構不符：', parsed);
+            showNotice('備份檔案格式不符：找不到有效的 series 系列陣列');
+            return;
+          }
+
+          const firstSeries = candidate.series[0];
+          const matchedSeries = candidate.series.find(s => s && s.id === candidate.activeSeriesId) || firstSeries;
+          const seriesList = Array.isArray(matchedSeries.books) ? matchedSeries.books : [];
+          const matchedBook = seriesList.find(b => b && b.id === candidate.activeBookId) || seriesList[0] || null;
+          const chapterList = (matchedBook && Array.isArray(matchedBook.chapters)) ? matchedBook.chapters : [];
+          const matchedChapter = chapterList.find(c => c && c.id === candidate.activeChapterId) || chapterList[0] || null;
+
+          state = {
+            ...defaultData,
+            ...candidate,
+            series: candidate.series,
+            activeSeriesId: matchedSeries.id,
+            activeBookId: matchedBook ? matchedBook.id : null,
+            activeChapterId: matchedChapter ? matchedChapter.id : null
+          };
+
+          saveState();
+          applyTheme();
+          syncScreenVisibility();
+          refreshAll();
+          showNotice('全系列資料還原成功');
+        } catch (err) {
+          console.error('還原資料時發生例外錯誤：', err);
+          showNotice(`還原失敗：${err?.message || '未知錯誤'}`);
+        } finally {
+          if (inputEl) inputEl.value = '';
         }
       };
-      reader.readAsText(file);
+
+      reader.readAsText(file, 'utf-8');
     }
 
     function clamp(num, min, max) {
