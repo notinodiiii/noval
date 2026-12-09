@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界觀小說創作台 v15</title>
+  <title>世界觀小說創作台 v16</title>
+  <!-- 引入 Supabase 官方 JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-main: #f5efe2;
@@ -75,7 +77,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 32px;
+      padding: 24px;
       background:
         radial-gradient(circle at 18% 22%, rgba(124, 58, 237, 0.08), transparent 45%),
         radial-gradient(circle at 82% 78%, rgba(180, 130, 70, 0.14), transparent 50%),
@@ -85,28 +87,28 @@
     .landing-screen.hidden { display: none; }
 
     .landing-card {
-      max-width: 740px;
+      max-width: 760px;
       width: 100%;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 36px;
+      padding: 32px;
       box-shadow: 0 12px 34px rgba(0, 0, 0, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 18px;
     }
 
     .landing-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .landing-title { font-size: 1.85rem; font-weight: 800; letter-spacing: 0.5px; }
-    .landing-sub { color: var(--text-muted); font-size: 0.94rem; line-height: 1.6; }
-    .landing-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .landing-sub { color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; }
+    .landing-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
 
     .stat-box {
       background: var(--bg-sidebar);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 13px;
     }
     .stat-num { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
     .stat-lbl { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
@@ -124,6 +126,35 @@
       cursor: pointer;
     }
     .btn-primary-lg:hover { background: var(--accent-hover); }
+
+    /* 雲端帳號面板 */
+    .cloud-box {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.8rem;
+    }
+
+    .cloud-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(124, 58, 237, 0.14);
+      color: var(--accent);
+    }
+
+    .cloud-status-pill.online {
+      background: rgba(5, 150, 105, 0.15);
+      color: var(--success);
+    }
 
     /* 主工作台 Layout */
     .app-shell { display: none; width: 100vw; height: 100vh; overflow: hidden; }
@@ -162,6 +193,7 @@
       background: rgba(124, 58, 237, 0.14);
       border: 1px solid var(--accent);
       display: none;
+      line-height: 1.4;
     }
     .inline-notice.show { display: block; }
 
@@ -203,7 +235,7 @@
     }
     .inline-confirm-bar.open { display: flex; }
 
-    select, input[type="text"], textarea {
+    select, input[type="text"], input[type="email"], input[type="password"], textarea {
       background: var(--bg-main);
       color: var(--text-main);
       border: 1px solid var(--border);
@@ -212,7 +244,7 @@
       outline: none;
       font-size: 0.85rem;
     }
-    select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    select:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, textarea:focus { border-color: var(--accent); }
 
     .series-select { flex: 1; font-weight: 600; font-size: 0.85rem; }
 
@@ -576,7 +608,7 @@
       color: var(--accent);
     }
 
-    /* 組織陣營中間編輯卡片（預設隱藏，撳編輯或新增先開） */
+    /* 組織陣營 */
     .faction-editor-box {
       display: none;
       background: var(--bg-card);
@@ -945,7 +977,6 @@
     .field-group { display: flex; flex-direction: column; gap: 4px; }
     .field-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
 
-    /* 左邊欄位名固定喺第一行，唔會隨右邊換行而垂直移動 */
     .dynamic-field-editor {
       display: flex;
       gap: 6px;
@@ -968,15 +999,40 @@
   <section class="landing-screen" id="landing-screen">
     <div class="landing-card">
       <div class="landing-top-bar">
-        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO</span>
+        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">✨ WORLD &amp; NOVEL STUDIO v16</span>
         <button class="icon-btn" id="theme-toggle-landing" onclick="toggleDarkMode()">🌙 切換夜間模式</button>
       </div>
 
       <div>
         <h1 class="landing-title">世界觀小說創作台</h1>
         <p class="landing-sub">
-          支援角色卡 Banner 圖片、專注角色／組織編輯視圖、嚴格對應書目嘅寫作簡易角色卡、可返回預設色嘅世界地圖填色筆。
+          支援大容量本機 IndexedDB（突破 5MB 限制）、多用戶雲端帳號跨手機／電腦即時同步、圖片自動壓縮上傳 Supabase 雲端儲存。
         </p>
+      </div>
+
+      <!-- 首頁雲端同步與登入區塊 -->
+      <div class="cloud-box" id="landing-cloud-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong>☁️ 跨裝置雲端同步（手機 / 電腦共用）</strong>
+          <span class="cloud-status-pill" id="landing-cloud-pill">本機大容量模式</span>
+        </div>
+
+        <div id="landing-auth-logged-out" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <input type="email" id="landing-auth-email" placeholder="輸入 Email..." style="flex:1; min-width:160px;" />
+          <input type="password" id="landing-auth-pass" placeholder="密碼（至少 6 位）" style="width:150px;" />
+          <button class="btn-small-accent" onclick="handleCloudLogin('landing')">登入</button>
+          <button class="icon-btn" onclick="handleCloudSignUp('landing')">註冊新帳號</button>
+        </div>
+
+        <div id="landing-auth-logged-in" style="display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span>已登入：<strong id="landing-user-email"></strong></span>
+          <div style="display:flex; gap:6px;">
+            <button class="icon-btn" onclick="manualCloudPull()">⬇️ 從雲端拉取最新</button>
+            <button class="btn-small-accent" onclick="manualCloudPush()">⬆️ 立即上傳雲端</button>
+            <button class="icon-btn danger" onclick="handleCloudLogout()">登出</button>
+          </div>
+        </div>
+        <div id="landing-auth-msg" style="font-size:0.75rem; color:var(--accent); display:none;"></div>
       </div>
 
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -987,7 +1043,7 @@
       <div class="landing-stats-grid" id="landing-stats-grid"></div>
 
       <div class="landing-actions">
-        <span style="font-size:0.8rem; color:var(--text-muted);">自動繼承舊版本紀錄 · 建議定期按「備份全部」匯出 JSON</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">未登入時自動存於本機 IndexedDB · 登入後手機與電腦自動同步</span>
         <button class="btn-primary-lg" onclick="enterWorkspace()">🚀 進入創作工作台</button>
       </div>
     </div>
@@ -1008,6 +1064,36 @@
       </div>
 
       <div class="inline-notice" id="inline-notice"></div>
+
+      <!-- 側邊欄雲端帳號快捷區 -->
+      <div class="series-box" style="padding:7px 9px;">
+        <div class="series-label">
+          <span>☁️ 雲端同步</span>
+          <span class="cloud-status-pill" id="sidebar-cloud-pill" style="font-size:0.68rem;">本機模式</span>
+        </div>
+
+        <div id="sidebar-auth-logged-out" style="display:flex; flex-direction:column; gap:5px;">
+          <div style="display:flex; gap:4px;">
+            <input type="email" id="sidebar-auth-email" placeholder="Email" style="width:52%; font-size:0.76rem; padding:4px 6px;" />
+            <input type="password" id="sidebar-auth-pass" placeholder="密碼" style="width:48%; font-size:0.76rem; padding:4px 6px;" />
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn-small-accent" style="flex:1; font-size:0.74rem; padding:4px;" onclick="handleCloudLogin('sidebar')">登入同步</button>
+            <button class="icon-btn" style="flex:1; font-size:0.74rem; padding:4px;" onclick="handleCloudSignUp('sidebar')">註冊</button>
+          </div>
+        </div>
+
+        <div id="sidebar-auth-logged-in" style="display:none; flex-direction:column; gap:5px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem;">
+            <span id="sidebar-user-email" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:185px;"></span>
+            <button class="icon-btn danger" style="padding:2px 6px; font-size:0.7rem;" onclick="handleCloudLogout()">登出</button>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="icon-btn" style="flex:1; font-size:0.72rem; padding:3px 5px;" onclick="manualCloudPull()">⬇️ 拉取雲端</button>
+            <button class="btn-small-accent" style="flex:1; font-size:0.72rem; padding:3px 5px;" onclick="manualCloudPush()">⬆️ 立即同步</button>
+          </div>
+        </div>
+      </div>
 
       <!-- 系列切換 -->
       <div class="series-box">
@@ -1089,12 +1175,12 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">👤 系列角色卡</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；撳編輯時中間專注編輯、右邊快速切換角色</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；上載圖片會自動壓縮並同步至雲端 Storage</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色卡</button>
               </div>
 
-              <!-- 編輯角色卡（打開時中間只留呢個編輯器） -->
+              <!-- 編輯角色卡 -->
               <div class="inline-char-editor-panel" id="inline-char-editor">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <strong id="inline-char-editor-title" style="font-size:1rem; color:var(--accent);">編輯角色卡</strong>
@@ -1135,13 +1221,13 @@
 
                 <div style="background:var(--bg-sidebar); padding:8px 10px; border-radius:7px; border:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <label style="font-size:0.78rem; color:var(--accent); font-weight:700;">🖼️ 角色圖片（角色卡頂部 Banner 與頭像）</label>
+                    <label style="font-size:0.78rem; color:var(--accent); font-weight:700;">🖼️ 角色圖片（自動壓縮並上傳雲端 Storage）</label>
                     <button type="button" class="icon-btn" onclick="clearCharAvatar()">清除圖片</button>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
-                    <button type="button" class="icon-btn" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
-                    <input type="text" id="char-avatar-url" placeholder="或貼上圖片網址 / DataURL..." style="flex:1; font-size:0.85rem;" />
+                    <button type="button" class="icon-btn" id="btn-upload-char-avatar" onclick="document.getElementById('char-avatar-file').click()">📁 上載圖片</button>
+                    <input type="text" id="char-avatar-url" placeholder="或貼上圖片網址..." style="flex:1; font-size:0.85rem;" />
                   </div>
                 </div>
 
@@ -1158,7 +1244,7 @@
                 </div>
               </div>
 
-              <!-- 瀏覽列表區（打開編輯器時自動隱藏，關閉編輯器時先顯示） -->
+              <!-- 瀏覽列表區 -->
               <div id="char-browse-area" style="display:flex; flex-direction:column; gap:12px;">
                 <div class="filter-bar">
                   <strong>🔎 篩選：</strong>
@@ -1179,7 +1265,7 @@
             </div>
           </div>
 
-          <!-- 右邊角色編輯快捷欄（撳入編輯角色嗰陣先出現） -->
+          <!-- 右邊角色編輯快捷欄 -->
           <aside class="right-picker-col hidden-col" id="char-right-picker-col">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:0.88rem;">👥 快速切換編輯角色</strong>
@@ -1190,7 +1276,7 @@
         </div>
       </section>
 
-      <!-- 2. 組織陣營分頁（預設只顯示現有組織，撳編輯或新增先打開中間編輯＋右邊切換欄） -->
+      <!-- 2. 組織陣營分頁 -->
       <section id="view-factions" class="view-panel">
         <div class="split-studio">
           <div class="center-main-col">
@@ -1203,7 +1289,6 @@
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openFactionFormForCreate()">＋ 新增組織</button>
               </div>
 
-              <!-- 組織編輯框（預設關閉，撳編輯或新增先打開） -->
               <div class="faction-editor-box" id="faction-form">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <strong id="faction-editor-heading" style="font-size:0.96rem; color:var(--accent);">編輯組織／陣營</strong>
@@ -1238,12 +1323,10 @@
                 </div>
               </div>
 
-              <!-- 現有組織列表（打開編輯器時自動隱藏，平時顯示） -->
               <div class="orgs-grid" id="factions-page-orgs"></div>
             </div>
           </div>
 
-          <!-- 右邊組織列表（撳入編輯或新增組織先顯示） -->
           <aside class="right-picker-col hidden-col" id="faction-right-picker-col">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:0.88rem;">🏷️ 揀選組織編輯</strong>
@@ -1381,7 +1464,7 @@
             </label>
 
             <input type="file" id="map-upload" accept="image/*" style="display:none" onchange="uploadMapImage(event)" />
-            <button class="icon-btn" onclick="document.getElementById('map-upload').click()">📁 自訂底圖</button>
+            <button class="icon-btn" id="btn-upload-map-img" onclick="document.getElementById('map-upload').click()">📁 自訂底圖</button>
             <button class="icon-btn" onclick="toggleInlineForm('map-url-form', 'map-url-input')">🔗 貼網址</button>
             <button class="icon-btn" onclick="clearCustomMapImage()">↺ 用地形底圖</button>
 
@@ -1400,7 +1483,6 @@
             </div>
           </div>
 
-          <!-- 填色畫筆列：1x1 / 3x3、自由改色 + 返回預設色 -->
           <div class="map-subbar">
             <button class="icon-btn active-tool" id="btn-paint-brush" onclick="togglePaintBrushMode()">🖌️ 填色畫筆：開啟</button>
 
@@ -1510,8 +1592,28 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'world_novel_studio_v15';
+    // =========================================================================
+    // 1. Supabase 雲端設定與本機 IndexedDB 大容量儲存層
+    // =========================================================================
+    const SUPABASE_URL = 'https://ccxhgehqsxudfehkporm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_IHfZXsC9hi6GX3yfj3RqiQ_YMCPcoMU';
+    const STORAGE_BUCKET = 'studio-media';
+
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let currentCloudUser = null;
+    let cloudSyncTimer = null;
+    let isSyncingCloud = false;
+
+    const IDB_NAME = 'world_novel_studio_idb_v16';
+    const IDB_STORE = 'studio_state';
+    const IDB_KEY = 'main_state';
+
+    const STORAGE_KEY = 'world_novel_studio_v16';
     const LEGACY_KEYS = [
+      'world_novel_studio_v15',
       'world_novel_studio_v14',
       'world_novel_studio_v13',
       'world_novel_studio_v12',
@@ -1528,6 +1630,130 @@
       'world_novel_studio_v1'
     ];
 
+    function openStudioIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('此瀏覽器不支援 IndexedDB'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function idbGetState() {
+      try {
+        const db = await openStudioIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(IDB_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        console.warn('IndexedDB 讀取失敗：', err);
+        return null;
+      }
+    }
+
+    async function idbSetState(dataObj) {
+      try {
+        const db = await openStudioIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.put(dataObj, IDB_KEY);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        console.warn('IndexedDB 寫入失敗：', err);
+        return false;
+      }
+    }
+
+    // 圖片壓縮 helper（將大圖壓縮成輕量 WebP Blob，避免塞爆 Storage 或 IndexedDB）
+    function compressImageToBlob(file, maxWidth = 1200, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(
+            (blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error('圖片壓縮失敗'));
+            },
+            'image/webp',
+            quality
+          );
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(objectUrl);
+          reject(err);
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = (e) => reject(e);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // 上載圖片：已登入時上傳 Supabase Storage 並回傳公開 URL；未登入時轉壓縮 DataURL 存 IndexedDB
+    async function uploadCompressedMedia(file, folderTag = 'misc', maxWidth = 1200) {
+      const compressedBlob = await compressImageToBlob(file, maxWidth, 0.82);
+
+      if (supabaseClient && currentCloudUser) {
+        const filePath = `${currentCloudUser.id}/${folderTag}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.webp`;
+        const { error: uploadError } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .upload(filePath, compressedBlob, {
+            contentType: 'image/webp',
+            upsert: true
+          });
+
+        if (uploadError) {
+          throw uploadError;
+        }
+
+        const { data: pubData } = supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .getPublicUrl(filePath);
+
+        return pubData.publicUrl;
+      }
+
+      return await blobToDataURL(compressedBlob);
+    }
+
+    // =========================================================================
+    // 2. 預設資料結構與地圖種子
+    // =========================================================================
     const TILE_SIZE = 40;
 
     const DEFAULT_TERRAIN_COLOR_MAP = {
@@ -1664,7 +1890,7 @@
       ]
     };
 
-    function loadInitialState() {
+    function loadSyncFallbackState() {
       const current = localStorage.getItem(STORAGE_KEY);
       if (current) {
         try { return JSON.parse(current); } catch {}
@@ -1672,18 +1898,240 @@
       for (const oldKey of LEGACY_KEYS) {
         const raw = localStorage.getItem(oldKey);
         if (raw) {
-          try {
-            const migrated = JSON.parse(raw);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-            return migrated;
-          } catch {}
+          try { return JSON.parse(raw); } catch {}
         }
       }
-      return defaultData;
+      return JSON.parse(JSON.stringify(defaultData));
     }
 
-    let state = loadInitialState();
+    let state = loadSyncFallbackState();
 
+    // =========================================================================
+    // 3. Supabase Auth 與雲端讀寫同步邏輯
+    // =========================================================================
+    function updateSaveBadge(text, color = '#059669') {
+      const badge = document.getElementById('save-badge');
+      if (badge) {
+        badge.textContent = text;
+        badge.style.color = color;
+      }
+    }
+
+    function showLandingAuthMsg(msg, isError = false) {
+      const el = document.getElementById('landing-auth-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isError ? 'var(--danger)' : 'var(--accent)';
+      el.style.display = msg ? 'block' : 'none';
+    }
+
+    function updateCloudAuthUI() {
+      const isLoggedIn = Boolean(currentCloudUser);
+      const email = currentCloudUser?.email || '';
+
+      const lPill = document.getElementById('landing-cloud-pill');
+      const sPill = document.getElementById('sidebar-cloud-pill');
+      if (lPill) {
+        lPill.textContent = isLoggedIn ? '☁️ 雲端同步已連線' : '本機 IndexedDB 模式';
+        lPill.classList.toggle('online', isLoggedIn);
+      }
+      if (sPill) {
+        sPill.textContent = isLoggedIn ? '☁️ 已連線' : '本機模式';
+        sPill.classList.toggle('online', isLoggedIn);
+      }
+
+      const lOut = document.getElementById('landing-auth-logged-out');
+      const lIn = document.getElementById('landing-auth-logged-in');
+      const lMail = document.getElementById('landing-user-email');
+      if (lOut) lOut.style.display = isLoggedIn ? 'none' : 'flex';
+      if (lIn) lIn.style.display = isLoggedIn ? 'flex' : 'none';
+      if (lMail) lMail.textContent = email;
+
+      const sOut = document.getElementById('sidebar-auth-logged-out');
+      const sIn = document.getElementById('sidebar-auth-logged-in');
+      const sMail = document.getElementById('sidebar-user-email');
+      if (sOut) sOut.style.display = isLoggedIn ? 'none' : 'flex';
+      if (sIn) sIn.style.display = isLoggedIn ? 'flex' : 'none';
+      if (sMail) sMail.textContent = email;
+    }
+
+    async function handleCloudSignUp(source = 'landing') {
+      if (!supabaseClient) { showNotice('Supabase SDK 未載入'); return; }
+      const email = document.getElementById(`${source}-auth-email`).value.trim();
+      const password = document.getElementById(`${source}-auth-pass`).value;
+      if (!email || password.length < 6) {
+        const msg = '請輸入有效 Email 及至少 6 位密碼';
+        showLandingAuthMsg(msg, true);
+        showNotice(msg);
+        return;
+      }
+
+      showLandingAuthMsg('正在建立帳號...');
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) {
+        showLandingAuthMsg(`註冊失敗：${error.message}`, true);
+        showNotice(`註冊失敗：${error.message}`);
+        return;
+      }
+
+      if (data.session && data.user) {
+        currentCloudUser = data.user;
+        updateCloudAuthUI();
+        showLandingAuthMsg('註冊成功並已自動登入！正在同步資料...');
+        await syncOnLogin();
+      } else {
+        const msg = '註冊成功！如果 Supabase 開啟咗驗證信，請先到信箱確認後再登入。';
+        showLandingAuthMsg(msg, false);
+        showNotice(msg, 5000);
+      }
+    }
+
+    async function handleCloudLogin(source = 'landing') {
+      if (!supabaseClient) { showNotice('Supabase SDK 未載入'); return; }
+      const email = document.getElementById(`${source}-auth-email`).value.trim();
+      const password = document.getElementById(`${source}-auth-pass`).value;
+      if (!email || !password) {
+        const msg = '請輸入 Email 同密碼';
+        showLandingAuthMsg(msg, true);
+        showNotice(msg);
+        return;
+      }
+
+      showLandingAuthMsg('正在登入並連線雲端...');
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showLandingAuthMsg(`登入失敗：${error.message}`, true);
+        showNotice(`登入失敗：${error.message}`);
+        return;
+      }
+
+      currentCloudUser = data.user;
+      updateCloudAuthUI();
+      showLandingAuthMsg('登入成功，正在同步雲端進度...');
+      await syncOnLogin();
+    }
+
+    async function handleCloudLogout() {
+      if (!supabaseClient) return;
+      clearTimeout(cloudSyncTimer);
+      await supabaseClient.auth.signOut();
+      currentCloudUser = null;
+      updateCloudAuthUI();
+      showLandingAuthMsg('已登出雲端帳號（本機資料仍保留於 IndexedDB）');
+      showNotice('已登出雲端帳號');
+    }
+
+    // 登入後自動比對雲端與本機資料
+    async function syncOnLogin() {
+      if (!supabaseClient || !currentCloudUser) return;
+      updateSaveBadge('雲端同步中...', '#d97706');
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('user_studios')
+          .select('studio_data, updated_at')
+          .eq('user_id', currentCloudUser.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data && data.studio_data && Array.isArray(data.studio_data.series) && data.studio_data.series.length > 0) {
+          const keepLanding = state.onLanding;
+          state = {
+            ...defaultData,
+            ...data.studio_data,
+            onLanding: keepLanding
+          };
+          await idbSetState(state);
+          applyTheme();
+          refreshAll();
+          updateSaveBadge('雲端已同步', '#059669');
+          showLandingAuthMsg(`已從雲端載入最新進度（${new Date(data.updated_at).toLocaleString()}）`);
+          showNotice('已從雲端同步最新作品資料');
+        } else {
+          // 雲端仲未有紀錄，自動將目前本機進度推上雲端作為初始雲端存檔
+          await pushStateToCloud();
+          showLandingAuthMsg('首次連線成功，已將本機進度備份至雲端！');
+          showNotice('已將本機資料初始化至雲端');
+        }
+      } catch (err) {
+        console.error('雲端同步錯誤：', err);
+        updateSaveBadge('雲端連線異常', '#dc2626');
+        showLandingAuthMsg(`雲端讀取失敗：${err.message}`, true);
+        showNotice(`雲端同步錯誤：${err.message}`);
+      }
+    }
+
+    async function pushStateToCloud() {
+      if (!supabaseClient || !currentCloudUser) return false;
+      if (isSyncingCloud) return false;
+      isSyncingCloud = true;
+      updateSaveBadge('上傳雲端中...', '#d97706');
+
+      try {
+        const { error } = await supabaseClient
+          .from('user_studios')
+          .upsert(
+            {
+              user_id: currentCloudUser.id,
+              studio_data: state,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: 'user_id' }
+          );
+
+        if (error) throw error;
+        updateSaveBadge('雲端已同步', '#059669');
+        return true;
+      } catch (err) {
+        console.error('上傳雲端失敗：', err);
+        updateSaveBadge('雲端上傳失敗', '#dc2626');
+        showNotice(`雲端同步失敗：${err.message}`);
+        return false;
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function manualCloudPush() {
+      const ok = await pushStateToCloud();
+      if (ok) {
+        showLandingAuthMsg(`已手動上傳最新進度至雲端（${new Date().toLocaleTimeString()}）`);
+        showNotice('已立即上傳最新資料至雲端');
+      }
+    }
+
+    async function manualCloudPull() {
+      await syncOnLogin();
+    }
+
+    // 統一儲存函式：先寫入大容量 IndexedDB，若已登入則排程同步到 Supabase 雲端
+    function saveState() {
+      idbSetState(state).then((ok) => {
+        if (!currentCloudUser) {
+          updateSaveBadge(ok ? '已存本機' : '暫存中', ok ? '#059669' : '#d97706');
+        }
+      });
+
+      // 順便嘗試寫一份輕量快照到 localStorage（若超過 5MB 靜默略過，唔會影響 IndexedDB 同雲端）
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+
+      if (currentCloudUser) {
+        updateSaveBadge('待同步雲端...', '#d97706');
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => {
+          pushStateToCloud();
+        }, 1200);
+      }
+
+      return true;
+    }
+
+    // =========================================================================
+    // 4. 介面狀態與原有互動邏輯
+    // =========================================================================
     let editorSelectedCharId = null;
     let editingTimelineId = null;
     let activeFactionEditId = null;
@@ -1798,13 +2246,13 @@
       `;
     }
 
-    function showNotice(msg) {
+    function showNotice(msg, duration = 3600) {
       const el = document.getElementById('inline-notice');
       if (!el) return;
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      noticeTimer = setTimeout(() => el.classList.remove('show'), duration);
     }
 
     function toggleInlineForm(formId, focusInputId) {
@@ -1888,15 +2336,6 @@
       return (s.factions || []).find(f => f.id === factionId) || null;
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const badge = document.getElementById('save-badge');
-      if (badge) {
-        badge.textContent = '已儲存';
-        badge.style.color = '#059669';
-      }
-    }
-
     function switchView(viewName) {
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === viewName);
@@ -1915,7 +2354,7 @@
       if (viewName === 'map') renderMap();
     }
 
-    // --- 組織陣營分頁（預設只留現有組織列表；揀編輯或新增先打開中間編輯＋右邊切換欄） ---
+    // --- 組織陣營分頁 ---
     function addFactionFieldRow(label = '', value = '') {
       const container = document.getElementById('faction-dynamic-fields');
       const row = document.createElement('div');
@@ -2326,8 +2765,6 @@
       if (!ch) return;
       ch.title = document.getElementById('editor-title').value;
       ch.content = document.getElementById('editor-content').value;
-      document.getElementById('save-badge').textContent = '儲存中...';
-      document.getElementById('save-badge').style.color = '#d97706';
       updateWordCount();
       renderBooksTree();
       saveState();
@@ -2461,7 +2898,7 @@
       });
     }
 
-    // --- 角色卡庫（瀏覽時顯示 Banner 卡片；編輯時中間只留編輯器＋右邊快捷切換欄先出現） ---
+    // --- 角色卡庫 ---
     function renderCharacterFilters() {
       const s = getCurrentSeries();
       const facSel = document.getElementById('filter-char-faction');
@@ -2638,12 +3075,30 @@
       if (f) colorInput.value = f.color;
     }
 
-    function uploadCharAvatar(e) {
-      const file = e.target.files[0];
+    async function uploadCharAvatar(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => { document.getElementById('char-avatar-url').value = evt.target.result; };
-      reader.readAsDataURL(file);
+      const btn = document.getElementById('btn-upload-char-avatar');
+      const oldText = btn ? btn.textContent : '📁 上載圖片';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 壓縮上傳中...';
+      }
+
+      try {
+        const resultUrl = await uploadCompressedMedia(file, 'char', 900);
+        document.getElementById('char-avatar-url').value = resultUrl;
+        showNotice(currentCloudUser ? '已壓縮並上傳至雲端 Storage！記得按「儲存」' : '已壓縮圖片（本機模式）');
+      } catch (err) {
+        console.error('角色圖片上載失敗：', err);
+        showNotice(`圖片上載失敗：${err.message || '請稍後再試'}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+        e.target.value = '';
+      }
     }
 
     function clearCharAvatar() {
@@ -3360,7 +3815,7 @@
       renderTimeline();
     }
 
-    // --- 世界地圖：自由改筆刷顏色 + 返回預設 + 1x1 / 3x3 填色 ---
+    // --- 世界地圖 ---
     function createSeededRng(seed) {
       let a = (seed >>> 0) || 123456;
       return function () {
@@ -4111,13 +4566,6 @@
       });
     }
 
-    function deleteBlock(id) {
-      const s = getCurrentSeries();
-      s.map.blocks = (s.map.blocks || []).filter(b => b.id !== id);
-      saveState();
-      renderMap();
-    }
-
     function renderMapPins() {
       const s = getCurrentSeries();
       const wrapper = document.getElementById('map-wrapper');
@@ -4318,17 +4766,33 @@
       openInlinePinEditorForCreate(pt.x, pt.y);
     }
 
-    function uploadMapImage(e) {
-      const file = e.target.files[0];
+    async function uploadMapImage(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (evt) => {
+      const btn = document.getElementById('btn-upload-map-img');
+      const oldText = btn ? btn.textContent : '📁 自訂底圖';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 壓縮上傳中...';
+      }
+
+      try {
+        const resultUrl = await uploadCompressedMedia(file, 'map', 2000);
         const s = getCurrentSeries();
-        s.map.imageUrl = evt.target.result;
+        s.map.imageUrl = resultUrl;
         saveState();
         renderMap();
-      };
-      reader.readAsDataURL(file);
+        showNotice(currentCloudUser ? '地圖底圖已壓縮並上傳至雲端 Storage！' : '地圖底圖已壓縮並套用（本機模式）');
+      } catch (err) {
+        console.error('地圖底圖上載失敗：', err);
+        showNotice(`底圖上載失敗：${err.message || '請稍後再試'}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+        e.target.value = '';
+      }
     }
 
     function confirmMapUrl() {
@@ -4423,7 +4887,8 @@
           applyTheme();
           syncScreenVisibility();
           refreshAll();
-          showNotice('全系列資料還原成功');
+
+          showNotice(currentCloudUser ? '全系列資料還原成功，正在同步至雲端...' : '全系列資料已還原至本機 IndexedDB');
         } catch (err) {
           console.error('還原資料時發生例外錯誤：', err);
           showNotice(`還原失敗：${err?.message || '未知錯誤'}`);
@@ -4466,9 +4931,39 @@
       renderMap();
     }
 
-    applyTheme();
-    syncScreenVisibility();
-    refreshAll();
+    // =========================================================================
+    // 5. 啟動初始化：先載入 IndexedDB 大容量紀錄，再恢復 Supabase 登入狀態
+    // =========================================================================
+    async function bootstrapApp() {
+      applyTheme();
+      syncScreenVisibility();
+      refreshAll();
+
+      // 從 IndexedDB 讀取完整大容量紀錄（若第一次升級，自動將舊 localStorage 寫入 IndexedDB）
+      const savedInIDB = await idbGetState();
+      if (savedInIDB && Array.isArray(savedInIDB.series) && savedInIDB.series.length > 0) {
+        state = savedInIDB;
+        applyTheme();
+        syncScreenVisibility();
+        refreshAll();
+      } else {
+        await idbSetState(state);
+      }
+
+      // 檢查係咪已經有登入過嘅 Supabase Session（重新整理或手機再開網頁會自動保持登入）
+      if (supabaseClient) {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data?.session?.user) {
+          currentCloudUser = data.session.user;
+          updateCloudAuthUI();
+          await syncOnLogin();
+        } else {
+          updateCloudAuthUI();
+        }
+      }
+    }
+
+    bootstrapApp();
   </script>
 </body>
 </html>
