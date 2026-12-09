@@ -2722,57 +2722,76 @@
     }
 
     function saveCharacter() {
-      const name = document.getElementById('char-name').value.trim();
-      if (!name) { showNotice('請輸入角色姓名'); return; }
+      try {
+        const s = getCurrentSeries();
+        if (!Array.isArray(s.characters)) s.characters = [];
 
-      const fields = [];
-      const collectedLabels = [];
-      document.querySelectorAll('#dynamic-fields-container .dynamic-field-editor').forEach(row => {
-        const label = row.querySelector('.dyn-label').value.trim();
-        const value = row.querySelector('.dyn-value').value.trim();
-        if (label) collectedLabels.push(label);
-        if (label || value) fields.push({ label, value });
-      });
+        const nameInput = document.getElementById('char-name');
+        const name = (nameInput?.value || '').trim();
+        if (!name) {
+          showNotice('請輸入角色姓名');
+          nameInput?.focus();
+          return;
+        }
 
-      const s = getCurrentSeries();
-      if (collectedLabels.length > 0) {
-        s.defaultFieldLabels = Array.from(new Set(collectedLabels));
+        const fields = [];
+        const collectedLabels = [];
+        document.querySelectorAll('#dynamic-fields-container .dynamic-field-editor').forEach(row => {
+          const label = (row.querySelector('.dyn-label')?.value || '').trim();
+          const value = (row.querySelector('.dyn-value')?.value || '').trim();
+          if (label) collectedLabels.push(label);
+          if (label || value) fields.push({ label, value });
+        });
+
+        if (collectedLabels.length > 0) {
+          s.defaultFieldLabels = Array.from(new Set(collectedLabels));
+        }
+
+        const bookIds = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
+
+        const factionSelect = document.getElementById('char-faction');
+        const factionId = factionSelect?.value || 'f_none';
+        const faction = getFactionById(factionId);
+        const fallbackColor = document.getElementById('char-color')?.value || '#7c3aed';
+        const color = faction ? faction.color : fallbackColor;
+        const avatar = (document.getElementById('char-avatar-url')?.value || '').trim();
+        const role = (document.getElementById('char-role')?.value || '').trim();
+        const editId = (document.getElementById('edit-char-id')?.value || '').trim();
+
+        const payload = {
+          name,
+          role,
+          factionId,
+          bookIds,
+          color,
+          avatar,
+          fields
+        };
+
+        if (editId) {
+          const existing = s.characters.find(item => item.id === editId);
+          if (existing) {
+            Object.assign(existing, payload);
+          } else {
+            s.characters.push({ id: editId, ...payload, x: 520, y: 360 });
+          }
+        } else {
+          const angle = s.characters.length * 1.15;
+          const x = Math.round(520 + Math.cos(angle) * 200);
+          const y = Math.round(360 + Math.sin(angle) * 160);
+          s.characters.push({ id: 'ch_' + Date.now(), ...payload, x, y });
+        }
+
+        saveState();
+        closeInlineCharEditor();
+        renderCharactersSection();
+        renderFactionsPage();
+        renderRelationGraph();
+        showNotice('已儲存角色卡');
+      } catch (err) {
+        console.error('儲存角色卡時發生錯誤：', err);
+        showNotice('儲存時發生錯誤，請檢查欄位後再試');
       }
-
-      const bookIds = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
-
-      const factionId = document.getElementById('char-faction').value || 'f_none';
-      const faction = getFactionById(factionId);
-      const color = faction ? faction.color : document.getElementById('char-color').value;
-      const avatar = document.getElementById('char-avatar-url').value.trim();
-
-      const editId = document.getElementById('edit-char-id').value;
-      const payload = {
-        name,
-        role: document.getElementById('char-role').value.trim(),
-        factionId,
-        bookIds,
-        color,
-        avatar,
-        fields
-      };
-
-      if (editId) {
-        const c = s.characters.find(item => item.id === editId);
-        Object.assign(c, payload);
-      } else {
-        const angle = s.characters.length * 1.15;
-        const x = Math.round(520 + Math.cos(angle) * 200);
-        const y = Math.round(360 + Math.sin(angle) * 160);
-        s.characters.push({ id: 'ch_' + Date.now(), ...payload, x, y });
-      }
-
-      saveState();
-      closeInlineCharEditor();
-      renderCharactersSection();
-      renderFactionsPage();
-      renderRelationGraph();
-      showNotice('已儲存角色卡');
     }
 
     function deleteCharacter(charId) {
