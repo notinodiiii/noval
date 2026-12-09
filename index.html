@@ -305,9 +305,6 @@
 
     .item-title { white-space: normal; word-break: break-word; flex: 1; }
 
-    .del-mini { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.78rem; padding: 2px 4px; }
-    .del-mini:hover { color: var(--danger); }
-
     .footer-actions { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 9px; margin-top: auto; flex-shrink: 0; }
     .footer-btn {
       flex: 1;
@@ -360,7 +357,7 @@
     }
     .right-picker-col.hidden-col { display: none; }
 
-    .picker-item-card, .mini-char-card {
+    .picker-item-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -371,7 +368,7 @@
       cursor: pointer;
       transition: border-color 0.15s, background-color 0.15s;
     }
-    .picker-item-card:hover, .mini-char-card:hover { border-color: var(--accent); }
+    .picker-item-card:hover { border-color: var(--accent); }
     .picker-item-card.selected-item {
       border-color: var(--accent);
       background: rgba(124, 58, 237, 0.12);
@@ -879,31 +876,6 @@
       pointer-events: none;
     }
 
-    .map-block-controls {
-      position: absolute;
-      top: -24px;
-      right: 0;
-      display: none;
-      gap: 3px;
-      background: var(--bg-card);
-      padding: 2px 5px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-    }
-    .map-block:hover .map-block-controls { display: flex; }
-
-    .blk-mini-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      font-size: 0.74rem;
-      cursor: pointer;
-      padding: 0 4px;
-      font-weight: 700;
-    }
-    .blk-mini-btn:hover { color: var(--accent); }
-    .blk-mini-btn.del:hover { color: var(--danger); }
-
     .block-resize-handle {
       position: absolute;
       right: 3px;
@@ -955,16 +927,6 @@
       font-weight: 700;
       border: 1px solid rgba(255,255,255,0.25);
       white-space: nowrap;
-    }
-
-    .pin-faction-sub {
-      font-size: 0.7rem;
-      color: #fef3c7;
-      background: rgba(25, 22, 18, 0.72);
-      padding: 1px 6px;
-      border-radius: 4px;
-      display: inline-block;
-      margin-top: 2px;
     }
 
     .pin-note {
@@ -1926,11 +1888,6 @@
       return (s.factions || []).find(f => f.id === factionId) || null;
     }
 
-    function getCharacterEffectiveColor(c) {
-      const f = getFactionById(c.factionId);
-      return f ? f.color : (c.color || '#7c3aed');
-    }
-
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       const badge = document.getElementById('save-badge');
@@ -2250,8 +2207,8 @@
         header.innerHTML = `
           <span>📘 ${escapeHtml(book.title)}（${book.chapters.length}章）</span>
           <div style="flex-shrink:0;">
-            <button class="del-mini" title="新增章節" onclick="createChapter('${book.id}')">＋章</button>
-            <button class="del-mini" title="刪除書本" onclick="askSidebarConfirm('book', '${book.id}', '刪除書本「${escapeJs(book.title)}」？')">✕</button>
+            <button class="icon-btn" title="新增章節" onclick="createChapter('${book.id}')">＋章</button>
+            <button class="icon-btn danger" title="刪除書本" onclick="askSidebarConfirm('book', '${book.id}', '刪除書本「${escapeJs(book.title)}」？')">✕</button>
           </div>
         `;
         group.appendChild(header);
@@ -2271,7 +2228,7 @@
           };
           item.innerHTML = `
             <span class="item-title">${escapeHtml(ch.title || '未命名章節')}</span>
-            <button class="del-mini" title="刪除章節" onclick="event.stopPropagation(); askSidebarConfirm('chapter', '${book.id}|${ch.id}', '刪除此章節？')">✕</button>
+            <button class="icon-btn danger" title="刪除章節" onclick="event.stopPropagation(); askSidebarConfirm('chapter', '${book.id}|${ch.id}', '刪除此章節？')">✕</button>
           `;
           chList.appendChild(item);
         });
@@ -2418,8 +2375,8 @@
           titleEl.textContent = '🪪 完整角色卡';
           backBtn.style.display = 'inline-block';
 
-          const effColor = getCharacterEffectiveColor(c);
           const faction = getFactionById(c.factionId);
+          const effColor = faction ? faction.color : (c.color || '#7c3aed');
           const bookText = formatBookListText(c.bookIds, s);
 
           const avatarHtml = c.avatar
@@ -2481,14 +2438,14 @@
       }
 
       listChars.forEach(c => {
-        const effColor = getCharacterEffectiveColor(c);
         const faction = getFactionById(c.factionId);
+        const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const avatarHtml = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
         const card = document.createElement('div');
-        card.className = 'mini-char-card';
+        card.className = 'picker-item-card';
         card.style.borderLeft = `3px solid ${effColor}`;
         card.onclick = () => openEditorRightCharacter(c.id);
         card.innerHTML = `
@@ -2542,8 +2499,8 @@
       }
 
       s.characters.forEach(c => {
-        const effColor = getCharacterEffectiveColor(c);
         const faction = getFactionById(c.factionId);
+        const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const avatarHtml = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
@@ -2599,8 +2556,8 @@
       grid.innerHTML = '';
 
       filtered.forEach(c => {
-        const effColor = getCharacterEffectiveColor(c);
         const faction = getFactionById(c.factionId);
+        const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const bookText = formatBookListText(c.bookIds, s);
 
         const bannerBlock = c.avatar
@@ -2729,12 +2686,13 @@
       if (charId) {
         const c = s.characters.find(item => item.id === charId);
         if (!c) return;
+        const faction = getFactionById(c.factionId);
         document.getElementById('inline-char-editor-title').textContent = `編輯角色卡：${c.name}`;
         document.getElementById('edit-char-id').value = c.id;
         document.getElementById('char-name').value = c.name;
         document.getElementById('char-role').value = c.role || '';
         populateCharEditorControls(c.factionId || 'f_none', normalizeCharacterBooks(c, s));
-        colorInput.value = getCharacterEffectiveColor(c);
+        colorInput.value = faction ? faction.color : (c.color || '#7c3aed');
         document.getElementById('char-avatar-url').value = c.avatar || '';
         (c.fields || []).forEach(fItem => addDynamicFieldRow(fItem.label, fItem.value));
       } else {
@@ -3035,7 +2993,8 @@
       });
 
       s.characters.forEach(c => {
-        const effColor = getCharacterEffectiveColor(c);
+        const faction = getFactionById(c.factionId);
+        const effColor = faction ? faction.color : (c.color || '#7c3aed');
         const clipId = `avatar-clip-${c.id}`;
 
         const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
@@ -3116,8 +3075,8 @@
       const c = s.characters.find(item => item.id === charId);
       if (!c) return;
 
-      const effColor = getCharacterEffectiveColor(c);
       const faction = getFactionById(c.factionId);
+      const effColor = faction ? faction.color : (c.color || '#7c3aed');
       const bookText = formatBookListText(c.bookIds, s);
 
       const bannerBlock = c.avatar
@@ -3315,8 +3274,8 @@
               <span>${escapeHtml(ev.date)}</span>
               <div>
                 ${book ? `<span class="tl-book-tag">📘 ${escapeHtml(book.title)}</span>` : ''}
-                <button class="del-mini" title="編輯事件" onclick="startEditTimelineEvent('${ev.id}')">✎</button>
-                <button class="del-mini" title="刪除事件" onclick="deleteTimelineEvent('${ev.id}')">✕</button>
+                <button class="icon-btn" title="編輯事件" onclick="startEditTimelineEvent('${ev.id}')">✎</button>
+                <button class="icon-btn danger" title="刪除事件" onclick="deleteTimelineEvent('${ev.id}')">✕</button>
               </div>
             </div>
             <div style="font-weight:700; font-size:1rem; margin-bottom:3px; word-break:break-word;">${escapeHtml(ev.title)}</div>
@@ -3663,12 +3622,12 @@
             continue;
           }
 
-          html += `<rect x="${px}" y="${py}" width="${TILE_SIZE}" height="${TILE_SIZE}" fill="${overrideColor}" />`;
-
           if (val === 'mountain' || val === 'snow') {
             html += `<polygon points="${px + 20},${py + 8} ${px + 7},${py + 33} ${px + 33},${py + 33}" fill="${overrideColor}" stroke="rgba(30,41,59,0.35)" stroke-width="1" />`;
           } else if (val === 'forest') {
             html += `<circle cx="${px + 20}" cy="${py + 21}" r="11" fill="${overrideColor}" />`;
+          } else {
+            html += `<rect x="${px}" y="${py}" width="${TILE_SIZE}" height="${TILE_SIZE}" fill="${overrideColor}" />`;
           }
         }
       }
@@ -4105,12 +4064,6 @@
         el.style.transform = 'translate(-50%, -50%)';
 
         el.innerHTML = `
-          <div class="map-block-controls" onmousedown="event.stopPropagation()">
-            <button class="blk-mini-btn" title="縮小" onclick="stepResizeBlock('${blk.id}', 0.85)">－</button>
-            <button class="blk-mini-btn" title="放大" onclick="stepResizeBlock('${blk.id}', 1.18)">＋</button>
-            <button class="blk-mini-btn" title="改名" onclick="renameBlock('${blk.id}')">✎</button>
-            <button class="blk-mini-btn del" title="刪除" onclick="deleteBlock('${blk.id}')">✕</button>
-          </div>
           <div style="font-size:${fontSizeRem}rem; line-height:1.15; pointer-events:none;">${vis.symbol}</div>
           <div class="map-block-label">${escapeHtml(blk.label)}</div>
           <div class="block-resize-handle" title="拖曳自由調大小"></div>
@@ -4127,7 +4080,7 @@
         };
 
         el.onmousedown = (e) => {
-          if (e.target.closest('.map-block-controls') || e.target.closest('.block-resize-handle')) return;
+          if (e.target.closest('.block-resize-handle')) return;
           e.stopPropagation();
           draggedBlock = blk;
           lastBlockMouseX = e.clientX;
@@ -4137,26 +4090,6 @@
 
         layer.appendChild(el);
       });
-    }
-
-    function stepResizeBlock(id, factor) {
-      const s = getCurrentSeries();
-      const blk = (s.map.blocks || []).find(b => b.id === id);
-      if (!blk) return;
-      blk.w = clamp(Math.round((blk.w || 220) * factor), 80, 1400);
-      blk.h = clamp(Math.round((blk.h || 140) * factor), 60, 1100);
-      saveState();
-      renderMap();
-    }
-
-    function renameBlock(id) {
-      const s = getCurrentSeries();
-      const blk = (s.map.blocks || []).find(b => b.id === id);
-      if (!blk) return;
-      blk.label = `${blk.label}·重命名`;
-      saveState();
-      renderMapBlocks();
-      showNotice('已更新 Block 名稱');
     }
 
     function deleteBlock(id) {
@@ -4191,7 +4124,6 @@
             <span class="pin-icon-glyph">${escapeHtml(pinIcon)}</span>
           </div>
           <div><span class="pin-label" style="border-color:${pinColor};">${escapeHtml(pin.name)}</span></div>
-          ${faction && faction.id !== 'f_none' ? `<div><span class="pin-faction-sub">${escapeHtml(faction.name)}</span></div>` : ''}
           ${showNoteHere ? `<div class="pin-note">${escapeHtml(pin.desc)}</div>` : ''}
         `;
 
