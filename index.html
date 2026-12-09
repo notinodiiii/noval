@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界觀小說創作台 v14</title>
+  <title>世界觀小說創作台 v15</title>
   <style>
     :root {
       --bg-main: #f5efe2;
@@ -326,7 +326,7 @@
     .view-panel { display: none; flex: 1; height: 100%; overflow: hidden; }
     .view-panel.active { display: flex; }
 
-    /* 寫作風格「中間主欄＋右邊揀選欄」雙欄結構 */
+    /* 雙欄結構 */
     .split-studio { flex: 1; display: flex; height: 100%; overflow: hidden; }
 
     .center-main-col {
@@ -339,7 +339,7 @@
     }
 
     .center-inner-paper {
-      max-width: 860px;
+      max-width: 900px;
       width: 100%;
       margin: 0 auto;
       display: flex;
@@ -358,8 +358,9 @@
       overflow-y: auto;
       flex-shrink: 0;
     }
+    .right-picker-col.hidden-col { display: none; }
 
-    .picker-item-card {
+    .picker-item-card, .mini-char-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -370,7 +371,7 @@
       cursor: pointer;
       transition: border-color 0.15s, background-color 0.15s;
     }
-    .picker-item-card:hover { border-color: var(--accent); }
+    .picker-item-card:hover, .mini-char-card:hover { border-color: var(--accent); }
     .picker-item-card.selected-item {
       border-color: var(--accent);
       background: rgba(124, 58, 237, 0.12);
@@ -441,7 +442,7 @@
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     /* 角色卡庫 */
@@ -494,16 +495,37 @@
 
     .faction-swatch { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
 
     .char-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
+      border-radius: 10px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+    }
+
+    .char-card-banner {
+      width: 100%;
+      height: 128px;
+      overflow: hidden;
+      position: relative;
+      background: rgba(128, 128, 128, 0.12);
+      border-bottom: 1px solid var(--border);
+    }
+    .char-card-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .char-card-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
     .char-card-head { display: flex; align-items: flex-start; gap: 8px; }
@@ -549,7 +571,7 @@
 
     .compact-field-line {
       font-size: 0.8rem;
-      line-height: 1.38;
+      line-height: 1.4;
       word-break: break-word;
     }
     .compact-field-label {
@@ -557,16 +579,17 @@
       color: var(--accent);
     }
 
-    /* 組織陣營中間編輯卡片 */
+    /* 組織陣營中間編輯卡片（預設隱藏，撳編輯或新增先開） */
     .faction-editor-box {
+      display: none;
       background: var(--bg-card);
       border: 2px solid var(--accent);
       border-radius: 10px;
       padding: 16px;
-      display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    .faction-editor-box.open { display: flex; }
 
     .orgs-grid {
       display: grid;
@@ -958,8 +981,23 @@
 
     .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-label { font-size: 0.78rem; color: var(--text-muted); }
-    .dynamic-field-editor { display: flex; gap: 6px; align-items: center; }
+    .field-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+
+    /* 左邊欄位名固定喺第一行，唔會隨右邊換行而垂直移動 */
+    .dynamic-field-editor {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .dynamic-field-editor input.dyn-label,
+    .dynamic-field-editor input.fac-dyn-label {
+      height: 34px;
+      flex-shrink: 0;
+    }
+    .dynamic-field-editor button {
+      height: 34px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -975,7 +1013,7 @@
       <div>
         <h1 class="landing-title">世界觀小說創作台</h1>
         <p class="landing-sub">
-          支援多系列分卷、中間編輯＋右邊切換角色／組織、寫作欄對應系列簡易角色卡、Emoji 完整顯示，以及可自由調色同 1×1 / 3×3 填色嘅世界地圖。
+          支援角色卡 Banner 圖片、專注角色／組織編輯視圖、嚴格對應書目嘅寫作簡易角色卡、可返回預設色嘅世界地圖填色筆。
         </p>
       </div>
 
@@ -1039,7 +1077,6 @@
         </div>
       </div>
 
-      <!-- 角色卡庫 同 組織陣營 對換位置 -->
       <div class="nav-grid">
         <button class="nav-btn active" data-view="characters" onclick="switchView('characters')">👤 角色卡庫</button>
         <button class="nav-btn" data-view="factions" onclick="switchView('factions')">🏷️ 組織陣營</button>
@@ -1082,7 +1119,7 @@
     <!-- 右側主工作區 -->
     <main class="workspace">
 
-      <!-- 1. 角色卡庫（好似寫小說咁：中間編輯＋右邊揀其他角色） -->
+      <!-- 1. 角色卡庫 -->
       <section id="view-characters" class="view-panel active">
         <div class="split-studio">
           <div class="center-main-col">
@@ -1090,15 +1127,16 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">👤 系列角色卡</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">中間編輯角色設定與欄位，右邊可直接撳其他角色切換</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">瀏覽角色卡庫與 Banner 圖；撳編輯時中間專注編輯、右邊快速切換角色</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openInlineCharEditor(null, 'characters')">＋ 新增角色卡</button>
               </div>
 
+              <!-- 編輯角色卡（打開時中間只留呢個編輯器） -->
               <div class="inline-char-editor-panel" id="inline-char-editor">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <strong id="inline-char-editor-title" style="font-size:1rem; color:var(--accent);">編輯角色卡</strong>
-                  <button class="icon-btn" onclick="closeInlineCharEditor()">✕ 關閉編輯區</button>
+                  <button class="icon-btn" onclick="closeInlineCharEditor()">✕ 關閉編輯並返回列表</button>
                 </div>
 
                 <input type="hidden" id="edit-char-id" />
@@ -1129,14 +1167,14 @@
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label">所屬系列書目（可多選）</label>
+                  <label class="field-label">所屬系列書目（可多選，寫故事時只會顯示對應書目嘅角色）</label>
                   <div class="book-checkbox-list" id="char-books-checkboxes"></div>
                 </div>
 
                 <div style="background:var(--bg-sidebar); padding:8px 10px; border-radius:7px; border:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <label style="font-size:0.78rem; color:var(--accent); font-weight:700;">🖼️ 角色頭像圖片（可選）</label>
-                    <button type="button" class="icon-btn" onclick="clearCharAvatar()">清除頭像</button>
+                    <label style="font-size:0.78rem; color:var(--accent); font-weight:700;">🖼️ 角色圖片（角色卡頂部 Banner 與頭像）</label>
+                    <button type="button" class="icon-btn" onclick="clearCharAvatar()">清除圖片</button>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     <input type="file" id="char-avatar-file" accept="image/*" style="display:none" onchange="uploadCharAvatar(event)" />
@@ -1158,27 +1196,31 @@
                 </div>
               </div>
 
-              <div class="filter-bar">
-                <strong>🔎 篩選：</strong>
-                <label style="display:inline-flex; align-items:center; gap:5px;">
-                  組織／陣營：
-                  <select id="filter-char-faction" style="font-size:0.82rem;" onchange="renderCharactersGrid()"></select>
-                </label>
-                <label style="display:inline-flex; align-items:center; gap:5px;">
-                  系列書目：
-                  <select id="filter-char-book" style="font-size:0.82rem;" onchange="renderCharactersGrid()"></select>
-                </label>
-                <button class="icon-btn" onclick="resetCharacterFilters()">重設篩選</button>
-                <span id="char-filter-count" style="margin-left:auto; font-size:0.78rem; color:var(--text-muted);"></span>
-              </div>
+              <!-- 瀏覽列表區（打開編輯器時自動隱藏，關閉編輯器時先顯示） -->
+              <div id="char-browse-area" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="filter-bar">
+                  <strong>🔎 篩選：</strong>
+                  <label style="display:inline-flex; align-items:center; gap:5px;">
+                    組織／陣營：
+                    <select id="filter-char-faction" style="font-size:0.82rem;" onchange="renderCharactersGrid()"></select>
+                  </label>
+                  <label style="display:inline-flex; align-items:center; gap:5px;">
+                    系列書目：
+                    <select id="filter-char-book" style="font-size:0.82rem;" onchange="renderCharactersGrid()"></select>
+                  </label>
+                  <button class="icon-btn" onclick="resetCharacterFilters()">重設篩選</button>
+                  <span id="char-filter-count" style="margin-left:auto; font-size:0.78rem; color:var(--text-muted);"></span>
+                </div>
 
-              <div class="cards-grid" id="char-cards-grid"></div>
+                <div class="cards-grid" id="char-cards-grid"></div>
+              </div>
             </div>
           </div>
 
-          <aside class="right-picker-col">
+          <!-- 右邊角色編輯快捷欄（撳入編輯角色嗰陣先出現） -->
+          <aside class="right-picker-col hidden-col" id="char-right-picker-col">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.88rem;">👥 揀選角色編輯</strong>
+              <strong style="font-size:0.88rem;">👥 快速切換編輯角色</strong>
               <button class="btn-small-accent" onclick="openInlineCharEditor(null, 'characters')">＋ 新增</button>
             </div>
             <div id="char-right-picker-list" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -1186,7 +1228,7 @@
         </div>
       </section>
 
-      <!-- 2. 組織陣營分頁（中間編輯＋右邊揀其他組織＋可改名＋可加欄位） -->
+      <!-- 2. 組織陣營分頁（預設只顯示現有組織，撳編輯或新增先打開中間編輯＋右邊切換欄） -->
       <section id="view-factions" class="view-panel">
         <div class="split-studio">
           <div class="center-main-col">
@@ -1194,25 +1236,32 @@
               <div class="panel-header">
                 <div>
                   <h2 style="font-size: 1.24rem;">🏷️ 組織／陣營與背景</h2>
-                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">中間編輯組織名稱、背景與自訂欄位；右邊可直接撳其他組織切換</p>
+                  <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">檢視現有組織與成員；撳組織嘅「✎」或「＋ 新增組織」進入編輯視圖</p>
                 </div>
                 <button class="btn-small-accent" style="padding: 7px 13px; font-size: 0.86rem;" onclick="openFactionFormForCreate()">＋ 新增組織</button>
               </div>
 
+              <!-- 組織編輯框（預設關閉，撳編輯或新增先打開） -->
               <div class="faction-editor-box" id="faction-form">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <strong id="faction-editor-heading" style="font-size:0.96rem; color:var(--accent);">編輯組織／陣營</strong>
-                  <button class="icon-btn" onclick="openFactionFormForCreate()">＋ 切去新增</button>
+                  <button class="icon-btn" onclick="closeFactionEditor()">✕ 關閉編輯並返回列表</button>
                 </div>
 
                 <input type="hidden" id="edit-faction-id" />
 
-                <div style="display:flex; gap:8px; align-items:center;">
-                  <input type="text" id="faction-name-input" placeholder="組織／陣營名稱（可隨時改名）..." style="flex:1; font-size:0.86rem; font-weight:700;" />
-                  <input type="color" id="faction-color-input" value="#6366f1" title="組織代表色" style="width:42px; height:32px; border:1px solid var(--border); border-radius:6px; background:none; cursor:pointer;" />
+                <div class="field-group">
+                  <label class="field-label">組織／陣營名稱與代表色：</label>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="text" id="faction-name-input" placeholder="組織／陣營名稱（可隨時改名）..." style="flex:1; font-size:0.86rem; font-weight:700;" />
+                    <input type="color" id="faction-color-input" value="#6366f1" title="組織代表色" style="width:42px; height:32px; border:1px solid var(--border); border-radius:6px; background:none; cursor:pointer;" />
+                  </div>
                 </div>
 
-                <textarea id="faction-bg-input" rows="3" placeholder="組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none;"></textarea>
+                <div class="field-group">
+                  <label class="field-label" for="faction-bg-input">背景：</label>
+                  <textarea id="faction-bg-input" rows="3" placeholder="填寫組織背景、理念、勢力範圍或歷史..." style="font-size:0.85rem; line-height:1.45; resize:none;"></textarea>
+                </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <label style="font-size:0.84rem; font-weight:700; color:var(--accent);">組織自訂欄位</label>
@@ -1222,15 +1271,18 @@
                 <div id="faction-dynamic-fields" style="display:flex; flex-direction:column; gap:6px;"></div>
 
                 <div style="display:flex; gap:6px; justify-content:flex-end;">
+                  <button class="icon-btn" onclick="closeFactionEditor()">取消</button>
                   <button class="btn-small-accent" style="padding: 7px 14px;" onclick="saveFactionFromSidebar()">儲存組織</button>
                 </div>
               </div>
 
+              <!-- 現有組織列表（打開編輯器時自動隱藏，平時顯示） -->
               <div class="orgs-grid" id="factions-page-orgs"></div>
             </div>
           </div>
 
-          <aside class="right-picker-col">
+          <!-- 右邊組織列表（撳入編輯或新增組織先顯示） -->
+          <aside class="right-picker-col hidden-col" id="faction-right-picker-col">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:0.88rem;">🏷️ 揀選組織編輯</strong>
               <button class="btn-small-accent" onclick="openFactionFormForCreate()">＋ 新增</button>
@@ -1253,7 +1305,7 @@
 
           <aside class="right-picker-col" id="editor-char-sidebar">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.88rem;" id="editor-right-title">👥 簡易角色卡</strong>
+              <strong style="font-size:0.88rem;" id="editor-right-title">👥 本書簡易角色卡</strong>
               <div style="display:flex; gap:4px;">
                 <button class="icon-btn" id="editor-back-list-btn" style="display:none;" onclick="closeEditorRightDetail()">← 列表</button>
                 <button class="btn-small-accent" onclick="openInlineCharEditor(null, 'characters')">＋ 角色</button>
@@ -1386,7 +1438,7 @@
             </div>
           </div>
 
-          <!-- 填色畫筆列：1x1 / 3x3、隨時自由改筆刷顏色、自訂地貌／顏色 -->
+          <!-- 填色畫筆列：1x1 / 3x3、自由改色 + 返回預設色 -->
           <div class="map-subbar">
             <button class="icon-btn active-tool" id="btn-paint-brush" onclick="togglePaintBrushMode()">🖌️ 填色畫筆：開啟</button>
 
@@ -1403,6 +1455,7 @@
               <input type="color" id="edit-selected-terrain-color" value="#8ec07c" style="width:34px; height:26px; border:1px solid var(--border); border-radius:5px; background:none; cursor:pointer;" oninput="onEditSelectedTerrainColor(this.value)" onchange="onEditSelectedTerrainColor(this.value)" />
             </label>
 
+            <button class="icon-btn" id="btn-reset-brush-color" onclick="resetSelectedTerrainColor()">↺ 返回預設</button>
             <button class="icon-btn" onclick="toggleInlineForm('custom-terrain-form', 'new-terrain-name')">＋ 加顏色選項</button>
             <button class="icon-btn danger" onclick="deleteCurrentCustomTerrain()">刪自訂項</button>
             <button class="icon-btn danger" onclick="clearPaintedTiles()">🗑️ 清除手繪格子</button>
@@ -1495,8 +1548,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'world_novel_studio_v14';
+    const STORAGE_KEY = 'world_novel_studio_v15';
     const LEGACY_KEYS = [
+      'world_novel_studio_v14',
       'world_novel_studio_v13',
       'world_novel_studio_v12',
       'world_novel_studio_v11',
@@ -1514,16 +1568,27 @@
 
     const TILE_SIZE = 40;
 
+    const DEFAULT_TERRAIN_COLOR_MAP = {
+      sea: '#56b4e9',
+      shallow: '#7dd3fc',
+      sand: '#e3d09b',
+      grass: '#8ec07c',
+      forest: '#458554',
+      mountain: '#78716c',
+      snow: '#ffffff',
+      desert: '#d8b473'
+    };
+
     function createDefaultTerrainOptions() {
       return [
-        { key: 'sea', label: '🌊 深海', color: '#56b4e9', kind: 'sea', custom: false },
-        { key: 'shallow', label: '💧 淺海', color: '#7dd3fc', kind: 'shallow', custom: false },
-        { key: 'sand', label: '🏖️ 沙灘', color: '#e3d09b', kind: 'sand', custom: false },
-        { key: 'grass', label: '🌿 平原／草地', color: '#8ec07c', kind: 'grass', custom: false },
-        { key: 'forest', label: '🌲 森林', color: '#458554', kind: 'forest', custom: false },
-        { key: 'mountain', label: '⛰️ 山脈', color: '#78716c', kind: 'mountain', custom: false },
-        { key: 'snow', label: '❄️ 雪山', color: '#ffffff', kind: 'snow', custom: false },
-        { key: 'desert', label: '🏜️ 荒漠', color: '#d8b473', kind: 'desert', custom: false }
+        { key: 'sea', label: '🌊 深海', color: '#56b4e9', defaultColor: '#56b4e9', kind: 'sea', custom: false },
+        { key: 'shallow', label: '💧 淺海', color: '#7dd3fc', defaultColor: '#7dd3fc', kind: 'shallow', custom: false },
+        { key: 'sand', label: '🏖️ 沙灘', color: '#e3d09b', defaultColor: '#e3d09b', kind: 'sand', custom: false },
+        { key: 'grass', label: '🌿 平原／草地', color: '#8ec07c', defaultColor: '#8ec07c', kind: 'grass', custom: false },
+        { key: 'forest', label: '🌲 森林', color: '#458554', defaultColor: '#458554', kind: 'forest', custom: false },
+        { key: 'mountain', label: '⛰️ 山脈', color: '#78716c', defaultColor: '#78716c', kind: 'mountain', custom: false },
+        { key: 'snow', label: '❄️ 雪山', color: '#ffffff', defaultColor: '#ffffff', kind: 'snow', custom: false },
+        { key: 'desert', label: '🏜️ 荒漠', color: '#d8b473', defaultColor: '#d8b473', kind: 'desert', custom: false }
       ];
     }
 
@@ -1547,6 +1612,7 @@
         terrainOptions: createDefaultTerrainOptions(),
         paintedTiles: {},
         customBrushColor: '#8ec07c',
+        customBrushColorByKey: {},
         paintBrushEnabled: true,
         showBaseArt: true,
         imageUrl: '',
@@ -1658,7 +1724,8 @@
 
     let editorSelectedCharId = null;
     let editingTimelineId = null;
-    let activeFactionEditId = '';
+    let activeFactionEditId = null;
+    let isFactionEditorOpen = false;
 
     let graphScale = 1;
     let graphPanX = 24;
@@ -1812,7 +1879,7 @@
       if (c.bookId && s.books.some(b => b.id === c.bookId)) {
         return [c.bookId];
       }
-      return s.books[0] ? [s.books[0].id] : [];
+      return [];
     }
 
     function getCurrentSeries() {
@@ -1828,8 +1895,14 @@
       if (!Array.isArray(s.map.terrainOptions) || !s.map.terrainOptions.length) {
         s.map.terrainOptions = createDefaultTerrainOptions();
       }
+      s.map.terrainOptions.forEach(opt => {
+        if (!opt.defaultColor) {
+          opt.defaultColor = DEFAULT_TERRAIN_COLOR_MAP[opt.key] || opt.color || '#8ec07c';
+        }
+      });
       if (!s.map.paintedTiles) s.map.paintedTiles = {};
       if (!s.map.customBrushColor) s.map.customBrushColor = '#8ec07c';
+      if (!s.map.customBrushColorByKey) s.map.customBrushColorByKey = {};
       if (typeof s.map.paintBrushEnabled !== 'boolean') s.map.paintBrushEnabled = true;
       s.characters.forEach(c => {
         c.bookIds = normalizeCharacterBooks(c, s);
@@ -1875,7 +1948,9 @@
         panel.classList.toggle('active', panel.id === 'view-' + viewName);
       });
 
-      if (viewName === 'factions') renderFactionsPage();
+      if (viewName === 'factions') {
+        closeFactionEditor();
+      }
       if (viewName === 'editor') renderEditorRightPanel();
       if (viewName === 'characters') renderCharactersSection();
       if (viewName === 'graph') renderRelationGraph();
@@ -1883,7 +1958,7 @@
       if (viewName === 'map') renderMap();
     }
 
-    // --- 組織陣營分頁（中間編輯＋右邊揀其他組織＋可改名＋可加欄位） ---
+    // --- 組織陣營分頁（預設只留現有組織列表；揀編輯或新增先打開中間編輯＋右邊切換欄） ---
     function addFactionFieldRow(label = '', value = '') {
       const container = document.getElementById('faction-dynamic-fields');
       const row = document.createElement('div');
@@ -1899,8 +1974,11 @@
     }
 
     function openFactionFormForCreate() {
-      switchView('factions');
-      activeFactionEditId = '';
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'factions'));
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-factions'));
+
+      isFactionEditorOpen = true;
+      activeFactionEditId = null;
       document.getElementById('faction-editor-heading').textContent = '新增組織／陣營';
       document.getElementById('edit-faction-id').value = '';
       document.getElementById('faction-name-input').value = '';
@@ -1913,9 +1991,12 @@
     }
 
     function openFactionFormForEdit(factionId) {
-      switchView('factions');
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === 'factions'));
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-factions'));
+
       const f = getFactionById(factionId);
       if (!f) return;
+      isFactionEditorOpen = true;
       activeFactionEditId = f.id;
       document.getElementById('faction-editor-heading').textContent = `編輯組織：${f.name}`;
       document.getElementById('edit-faction-id').value = f.id;
@@ -1930,6 +2011,13 @@
       } else {
         addFactionFieldRow('', '');
       }
+      renderFactionsPage();
+    }
+
+    function closeFactionEditor() {
+      isFactionEditorOpen = false;
+      activeFactionEditId = null;
+      document.getElementById('edit-faction-id').value = '';
       renderFactionsPage();
     }
 
@@ -1963,14 +2051,11 @@
       } else {
         const newId = 'f_' + Date.now();
         s.factions.push({ id: newId, name, color, background, fields });
-        activeFactionEditId = newId;
-        document.getElementById('edit-faction-id').value = newId;
-        document.getElementById('faction-editor-heading').textContent = `編輯組織：${name}`;
         showNotice(`已新增組織「${name}」`);
       }
 
       saveState();
-      renderFactionsPage();
+      closeFactionEditor();
       renderCharactersSection();
       renderRelationGraph();
       renderMapPinFactionOptions();
@@ -1983,7 +2068,7 @@
       s.factions = s.factions.filter(f => f.id !== factionId);
       s.characters.forEach(c => { if (c.factionId === factionId) c.factionId = 'f_none'; });
       (s.map?.pins || []).forEach(p => { if (p.factionId === factionId) p.factionId = 'f_none'; });
-      if (activeFactionEditId === factionId) openFactionFormForCreate();
+      if (activeFactionEditId === factionId) closeFactionEditor();
       saveState();
       renderFactionsPage();
       renderCharactersSection();
@@ -1995,27 +2080,17 @@
 
     function renderFactionsPage() {
       const s = getCurrentSeries();
+      const editorBox = document.getElementById('faction-form');
       const rightWrap = document.getElementById('factions-page-orgs');
+      const pickerCol = document.getElementById('faction-right-picker-col');
       const pickerWrap = document.getElementById('faction-right-picker-list');
+
+      editorBox.classList.toggle('open', isFactionEditorOpen);
+      rightWrap.style.display = isFactionEditorOpen ? 'none' : 'grid';
+      pickerCol.classList.toggle('hidden-col', !isFactionEditorOpen);
+
       rightWrap.innerHTML = '';
       pickerWrap.innerHTML = '';
-
-      if (!activeFactionEditId && !document.getElementById('faction-name-input').value && s.factions[0]) {
-        const first = s.factions[0];
-        activeFactionEditId = first.id;
-        document.getElementById('faction-editor-heading').textContent = `編輯組織：${first.name}`;
-        document.getElementById('edit-faction-id').value = first.id;
-        document.getElementById('faction-name-input').value = first.name;
-        document.getElementById('faction-color-input').value = first.color || '#6366f1';
-        document.getElementById('faction-bg-input').value = first.background || '';
-        const dynWrap = document.getElementById('faction-dynamic-fields');
-        dynWrap.innerHTML = '';
-        if (Array.isArray(first.fields) && first.fields.length) {
-          first.fields.forEach(item => addFactionFieldRow(item.label, item.value));
-        } else {
-          addFactionFieldRow('', '');
-        }
-      }
 
       (s.factions || []).forEach(f => {
         const members = s.characters.filter(c => (c.factionId || 'f_none') === f.id);
@@ -2044,7 +2119,7 @@
             </div>
           </div>
           <div class="compact-field-line">
-            <span class="compact-field-label">組織背景:</span><span>${escapeHtml(f.background || '未填寫')}</span>
+            <span class="compact-field-label">背景:</span><span>${escapeHtml(f.background || '未填寫')}</span>
           </div>
           ${extraFieldsHtml}
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:2px;">
@@ -2092,7 +2167,8 @@
       state.activeChapterId = s.books[0]?.chapters[0]?.id || null;
       editorSelectedCharId = null;
       editingTimelineId = null;
-      activeFactionEditId = '';
+      isFactionEditorOpen = false;
+      activeFactionEditId = null;
       closeDrawer();
       closeInlineCharEditor();
       saveState();
@@ -2276,7 +2352,7 @@
       showNotice('已刪除');
     }
 
-    // --- 編輯器 + 右側對應系列／書目簡易角色卡 ---
+    // --- 編輯器 + 右側嚴格對應本書目簡易角色卡 ---
     function loadChapterEditor() {
       const ch = getCurrentChapter();
       const titleEl = document.getElementById('editor-title');
@@ -2322,15 +2398,15 @@
       return names.length ? names.map(n => `📘 ${n}`).join('、') : '未指定書目';
     }
 
-    function getSeriesEditorCharacters(s) {
+    function getBookSpecificCharacters(s) {
       const curBook = getCurrentBook();
-      if (!curBook) return s.characters;
-      const matched = s.characters.filter(c => normalizeCharacterBooks(c, s).includes(curBook.id));
-      return matched.length ? matched : s.characters;
+      if (!curBook) return [];
+      return s.characters.filter(c => normalizeCharacterBooks(c, s).includes(curBook.id));
     }
 
     function renderEditorRightPanel() {
       const s = getCurrentSeries();
+      const curBook = getCurrentBook();
       const titleEl = document.getElementById('editor-right-title');
       const backBtn = document.getElementById('editor-back-list-btn');
       const wrap = document.getElementById('editor-right-content');
@@ -2350,6 +2426,10 @@
             ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
             : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
 
+          const bannerHtml = c.avatar
+            ? `<div style="width:100%; height:105px; border-radius:6px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" /></div>`
+            : '';
+
           const fieldsHtml = (c.fields || []).map(f => `
             <div class="compact-field-line">
               <span class="compact-field-label">${escapeHtml(f.label || '欄位')}:</span><span>${escapeHtml(f.value || '無')}</span>
@@ -2367,6 +2447,7 @@
 
           wrap.innerHTML = `
             <div class="right-full-char-card" style="border-top:3px solid ${effColor};">
+              ${bannerHtml}
               <div style="display:flex; align-items:flex-start; gap:8px;">
                 <div class="avatar-box" style="width:38px; height:38px; font-size:1.05rem; background:${effColor}">${avatarHtml}</div>
                 <div style="min-width:0; flex:1;">
@@ -2390,12 +2471,12 @@
         editorSelectedCharId = null;
       }
 
-      const listChars = getSeriesEditorCharacters(s);
-      titleEl.textContent = `👥 簡易角色卡（${escapeHtml(s.name)}）`;
+      const listChars = getBookSpecificCharacters(s);
+      titleEl.textContent = curBook ? `👥 ${curBook.title}` : '👥 本書角色卡';
       backBtn.style.display = 'none';
 
       if (!listChars.length) {
-        wrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted);">呢個系列暫未有角色卡</div>`;
+        wrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); line-height:1.5; background:var(--bg-card); padding:10px; border-radius:8px; border:1px solid var(--border);">本書暫未綁定角色卡。<br>可到「角色卡庫」編輯角色並勾選此書目。</div>`;
         return;
       }
 
@@ -2423,7 +2504,7 @@
       });
     }
 
-    // --- 角色卡庫（中間編輯＋右邊揀其他角色） ---
+    // --- 角色卡庫（瀏覽時顯示 Banner 卡片；編輯時中間只留編輯器＋右邊快捷切換欄先出現） ---
     function renderCharacterFilters() {
       const s = getCurrentSeries();
       const facSel = document.getElementById('filter-char-faction');
@@ -2484,8 +2565,15 @@
       });
     }
 
+    function syncCharacterEditorLayoutState() {
+      const isEditing = document.getElementById('inline-char-editor').classList.contains('open');
+      document.getElementById('char-browse-area').style.display = isEditing ? 'none' : 'flex';
+      document.getElementById('char-right-picker-col').classList.toggle('hidden-col', !isEditing);
+    }
+
     function renderCharactersSection() {
       const s = getCurrentSeries();
+      syncCharacterEditorLayoutState();
       renderCharacterFilters();
       renderCharactersGrid();
       renderCharacterRightPickerList(s);
@@ -2515,6 +2603,10 @@
         const faction = getFactionById(c.factionId);
         const bookText = formatBookListText(c.bookIds, s);
 
+        const bannerBlock = c.avatar
+          ? `<div class="char-card-banner"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" /></div>`
+          : '';
+
         const avatarInner = c.avatar
           ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
           : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
@@ -2531,20 +2623,23 @@
         card.className = 'char-card';
         card.style.borderColor = `${effColor}66`;
         card.innerHTML = `
-          <div class="char-card-head">
-            <div class="avatar-box" style="background:${effColor}">${avatarInner}</div>
-            <div style="flex:1; min-width:0;">
-              <div style="font-weight:700; font-size:0.96rem; word-break:break-word;">${escapeHtml(c.name)}</div>
-              <div style="font-size:0.75rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
-              <div class="card-tags">
-                ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
-                <span class="book-scope-badge">${escapeHtml(bookText)}</span>
+          ${bannerBlock}
+          <div class="char-card-body">
+            <div class="char-card-head">
+              <div class="avatar-box" style="background:${effColor}">${avatarInner}</div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:700; font-size:0.96rem; word-break:break-word;">${escapeHtml(c.name)}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); word-break:break-word;">${escapeHtml(c.role || '未設定定位')}</div>
+                <div class="card-tags">
+                  ${faction ? `<span class="faction-badge"><span class="faction-swatch" style="background:${faction.color}"></span>${escapeHtml(faction.name)}</span>` : ''}
+                  <span class="book-scope-badge">${escapeHtml(bookText)}</span>
+                </div>
               </div>
+              <button class="icon-btn" title="編輯角色" onclick="openInlineCharEditor('${c.id}', 'characters')">✎</button>
+              <button class="icon-btn danger" title="刪除角色" onclick="deleteCharacter('${c.id}')">✕</button>
             </div>
-            <button class="icon-btn" title="喺中間編輯" onclick="openInlineCharEditor('${c.id}', 'characters')">✎</button>
-            <button class="icon-btn danger" title="刪除角色" onclick="deleteCharacter('${c.id}')">✕</button>
+            ${fieldsHtml}
           </div>
-          ${fieldsHtml}
         `;
         grid.appendChild(card);
       });
@@ -2564,7 +2659,7 @@
 
       const boxWrap = document.getElementById('char-books-checkboxes');
       boxWrap.innerHTML = '';
-      const activeSet = new Set(selectedBookIds && selectedBookIds.length ? selectedBookIds : (s.books[0] ? [s.books[0].id] : []));
+      const activeSet = new Set(selectedBookIds || []);
 
       s.books.forEach(b => {
         const checked = activeSet.has(b.id);
@@ -2619,7 +2714,10 @@
     }
 
     function openInlineCharEditor(charId = null, targetView = 'characters') {
-      if (targetView) switchView(targetView);
+      if (targetView) {
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === targetView));
+        document.querySelectorAll('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'view-' + targetView));
+      }
 
       const panel = document.getElementById('inline-char-editor');
       const container = document.getElementById('dynamic-fields-container');
@@ -2653,6 +2751,7 @@
       }
 
       panel.classList.add('open');
+      syncCharacterEditorLayoutState();
       renderCharacterRightPickerList(s);
       document.getElementById('char-name').focus();
     }
@@ -2660,6 +2759,7 @@
     function closeInlineCharEditor() {
       document.getElementById('inline-char-editor').classList.remove('open');
       document.getElementById('edit-char-id').value = '';
+      syncCharacterEditorLayoutState();
       renderCharacterRightPickerList(getCurrentSeries());
     }
 
@@ -2681,8 +2781,7 @@
         s.defaultFieldLabels = Array.from(new Set(collectedLabels));
       }
 
-      const selectedBooks = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
-      const bookIds = selectedBooks.length ? selectedBooks : (s.books[0] ? [s.books[0].id] : []);
+      const bookIds = Array.from(document.querySelectorAll('.char-book-checkbox:checked')).map(cb => cb.value);
 
       const factionId = document.getElementById('char-faction').value || 'f_none';
       const faction = getFactionById(factionId);
@@ -3021,6 +3120,10 @@
       const faction = getFactionById(c.factionId);
       const bookText = formatBookListText(c.bookIds, s);
 
+      const bannerBlock = c.avatar
+        ? `<div style="width:100%; height:115px; border-radius:7px; overflow:hidden; border:1px solid var(--border);"><img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" style="width:100%; height:100%; object-fit:cover;" /></div>`
+        : '';
+
       const avatarInner = c.avatar
         ? `<img src="${escapeAttr(c.avatar)}" alt="${escapeAttr(c.name)}" />`
         : `<span>${escapeHtml(getDisplayGlyph(c.name))}</span>`;
@@ -3042,6 +3145,7 @@
 
       const drawer = document.getElementById('char-drawer');
       document.getElementById('drawer-body').innerHTML = `
+        ${bannerBlock}
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="avatar-box" style="background:${effColor}">${avatarInner}</div>
           <div style="min-width:0; flex:1;">
@@ -3278,7 +3382,7 @@
       renderTimeline();
     }
 
-    // --- 世界地圖：自由改筆刷顏色 + 自訂選項 + 1x1 / 3x3 填色 ---
+    // --- 世界地圖：自由改筆刷顏色 + 返回預設 + 1x1 / 3x3 填色 ---
     function createSeededRng(seed) {
       let a = (seed >>> 0) || 123456;
       return function () {
@@ -3384,11 +3488,14 @@
     function syncSelectedTerrainColorPicker(s) {
       const key = document.getElementById('paint-terrain-type').value;
       const colorInp = document.getElementById('edit-selected-terrain-color');
+      const resetBtn = document.getElementById('btn-reset-brush-color');
       if (key === 'erase') {
         colorInp.disabled = true;
+        if (resetBtn) resetBtn.disabled = true;
         return;
       }
       colorInp.disabled = false;
+      if (resetBtn) resetBtn.disabled = false;
       colorInp.value = getActiveBrushColor(s);
     }
 
@@ -3410,6 +3517,25 @@
       renderMap();
     }
 
+    function resetSelectedTerrainColor() {
+      const s = getCurrentSeries();
+      const key = document.getElementById('paint-terrain-type').value;
+      if (!key || key === 'erase') return;
+
+      const opt = (s.map.terrainOptions || []).find(o => o.key === key);
+      const defColor = opt?.defaultColor || DEFAULT_TERRAIN_COLOR_MAP[key] || '#8ec07c';
+      if (opt) opt.color = defColor;
+      if (s.map.customBrushColorByKey) {
+        delete s.map.customBrushColorByKey[key];
+      }
+      s.map.customBrushColor = defColor;
+
+      saveState();
+      syncSelectedTerrainColorPicker(s);
+      renderMap();
+      showNotice(`已將「${opt ? opt.label : key}」還原為預設顏色`);
+    }
+
     function addCustomTerrainOption() {
       const name = document.getElementById('new-terrain-name').value.trim();
       const color = document.getElementById('new-terrain-color').value || '#a855f7';
@@ -3421,6 +3547,7 @@
         key,
         label: `🎨 ${name}`,
         color,
+        defaultColor: color,
         kind: 'custom',
         custom: true
       });
@@ -3439,7 +3566,7 @@
       const key = document.getElementById('paint-terrain-type').value;
       const opt = (s.map.terrainOptions || []).find(o => o.key === key);
       if (!opt || !opt.custom) {
-        showNotice('只可以刪除自己新增嘅選項（預設項可直接改顏色）');
+        showNotice('只可以刪除自己新增嘅選項（預設項可用「↺ 返回預設」）');
         return;
       }
       s.map.terrainOptions = s.map.terrainOptions.filter(o => o.key !== key);
